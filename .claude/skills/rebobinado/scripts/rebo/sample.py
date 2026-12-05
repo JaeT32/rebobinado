@@ -52,6 +52,9 @@ def build_sample(chat: Chat, year: int, budget: int = 60_000, max_len: int = 280
     if not texts:
         return ""
     used: set[int] = set()
+    # Reservamos sitio para las cabeceras de los bloques: el tope total es estricto.
+    n_blocks = top_days + 1 + len({m.author for m in texts})
+    budget = max(0, budget - 140 - 70 * n_blocks)
     lines_len = 0
     blocks: list[tuple[str, list[Message]]] = []
 

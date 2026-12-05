@@ -14,7 +14,7 @@ class Sample(unittest.TestCase):
     def test_budget_is_respected(self):
         for budget in (2_000, 8_000, 20_000):
             text = build_sample(self.chat, 2026, budget=budget)
-            self.assertLessEqual(len(text), budget + 1_500, budget)  # + cabeceras
+            self.assertLessEqual(len(text), budget, budget)
 
     def test_everyone_appears(self):
         text = build_sample(self.chat, 2026, budget=8_000)
