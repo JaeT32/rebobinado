@@ -1,0 +1,322 @@
+"""Genera la página HTML autocontenida (un solo fichero, CSS y JS en línea)."""
+from __future__ import annotations
+
+import html
+import json
+from datetime import date
+from pathlib import Path
+
+from .humor import merge_defaults, slugify
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+DEFAULT_CREDIT_URL = "https://github.com/TU-USUARIO/rebobinado"  # TODO: poner la URL real del repositorio
+THEMES = ["coral", "violet", "lime", "night", "pink", "forest", "sun"]
+E = html.escape
+
+T = {
+    "es": {
+        "months": "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(),
+        "months_long": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
+        "weekdays": "lunes martes miércoles jueves viernes sábados domingos".split(),
+        "your_year": "Vuestro {year}",
+        "intro": "{total} mensajes y {people} personas. Toca una tarjeta para ver su historia: toca a la derecha para avanzar y a la izquierda para volver.",
+        "group": "El grupo", "people": "Cada persona", "group_sub": "La historia del grupo",
+        "made": "Hecho con Rebobinado", "close": "Cerrar", "pause": "Pausar", "play": "Reanudar",
+        "prev": "Anterior", "next": "Siguiente", "card": "Tarjeta {n} de {total}",
+        "cover_line": "Vuestro año en el grupo, rebobinado.",
+        "sent": "Este año habéis mandado", "messages": "mensajes",
+        "between": "entre {people} personas. Unos {per_day} al día.",
+        "theme": "El tema del año", "topics": "De lo que más se habló", "top5": "Top temas",
+        "big_day": "El día que ardió el grupo", "big_day_n": "Otro día movido",
+        "in_one_day": "mensajes en un solo día",
+        "rhythm": "El ritmo del año", "best_month": "Mes más movido: {m} ({n}).", "worst_month": "El más tranquilo: {m} ({n}).",
+        "clock": "Cuándo habláis", "peak": "Hora punta", "fav_day": "Lo vuestro son los {d}.",
+        "night": "{n} mensajes entre las 0:00 y las 6:00.",
+        "ticket": "Ticket del año", "t_msgs": "Mensajes", "t_media": "Fotos, vídeos y audios", "t_laughs": "Mensajes con risas",
+        "t_deleted": "Mensajes borrados", "t_emoji": "Emoji estrella", "t_streak": "Racha de días seguidos", "t_silence": "Silencio más largo",
+        "days": "días",
+        "writers": "Quién le da más al pulgar", "top_writers": "Top escritores",
+        "quotes": "Frases del año", "awards": "Premios del grupo", "summary": "Resumen",
+        "s_msgs": "Mensajes", "s_people": "Personas", "s_day": "Día récord",
+        "thanks": "Gracias, {name}",
+        "p_kicker": "Tu {year}", "p_cover": "Este año en el grupo has sido…",
+        "p_sent": "Has mandado", "p_rank": "mensajes. Puesto {rank} de {people}.",
+        "p_rank1": "Eres el grupo. El grupo eres tú.", "p_share": "El {share} % de todo lo que se dijo.",
+        "p_topics": "De lo que más hablas", "p_quote": "Tu frase del año",
+        "p_hour": "Tu hora punta", "p_first": "Fuiste el primer mensaje del día {n} veces.",
+        "p_night": "Y {n} mensajes de madrugada.",
+        "profile": ["Perfil madrugador.", "Perfil de mañana.", "Perfil de sobremesa.", "Perfil de tarde.", "Perfil nocturno."],
+        "p_status": "Tu estado con {x}", "p_status_default": "el grupo",
+        "p_highlights": "Lo que más brilla", "p_award": "Tu premio", "p_emoji": "Emoji favorito",
+        "p_avg": "Caracteres por mensaje", "p_words": "Tus palabras",
+        "s_rank": "Puesto", "s_award": "Premio",
+    },
+    "en": {
+        "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
+        "months_long": "January February March April May June July August September October November December".split(),
+        "weekdays": "Mondays Tuesdays Wednesdays Thursdays Fridays Saturdays Sundays".split(),
+        "your_year": "Your {year}",
+        "intro": "{total} messages and {people} people. Tap a card to see its story: tap right to go forward, left to go back.",
+        "group": "The group", "people": "Everyone", "group_sub": "The group's story",
+        "made": "Made with Rebobinado", "close": "Close", "pause": "Pause", "play": "Resume",
+        "prev": "Previous", "next": "Next", "card": "Card {n} of {total}",
+        "cover_line": "Your year in the group, rewound.",
+        "sent": "This year you sent", "messages": "messages",
+        "between": "between {people} people. About {per_day} a day.",
+        "theme": "Theme of the year", "topics": "What you talked about", "top5": "Top topics",
+        "big_day": "The day the chat caught fire", "big_day_n": "Another big day",
+        "in_one_day": "messages in a single day",
+        "rhythm": "The rhythm of the year", "best_month": "Busiest month: {m} ({n}).", "worst_month": "Quietest: {m} ({n}).",
+        "clock": "When you talk", "peak": "Peak hour", "fav_day": "Your thing is {d}.",
+        "night": "{n} messages between midnight and 6 am.",
+        "ticket": "Receipt of the year", "t_msgs": "Messages", "t_media": "Photos, videos, audios", "t_laughs": "Messages with laughs",
+        "t_deleted": "Deleted messages", "t_emoji": "Star emoji", "t_streak": "Longest daily streak", "t_silence": "Longest silence",
+        "days": "days",
+        "writers": "Who types the most", "top_writers": "Top writers",
+        "quotes": "Quotes of the year", "awards": "Group awards", "summary": "Summary",
+        "s_msgs": "Messages", "s_people": "People", "s_day": "Record day",
+        "thanks": "Thanks, {name}",
+        "p_kicker": "Your {year}", "p_cover": "This year in the group you were…",
+        "p_sent": "You sent", "p_rank": "messages. Rank {rank} of {people}.",
+        "p_rank1": "You are the group. The group is you.", "p_share": "{share}% of everything that was said.",
+        "p_topics": "What you talk about", "p_quote": "Your quote of the year",
+        "p_hour": "Your peak hour", "p_first": "You sent the first message of the day {n} times.",
+        "p_night": "And {n} messages in the small hours.",
+        "profile": ["Early bird.", "Morning person.", "Lunchtime talker.", "Afternoon type.", "Night owl."],
+        "p_status": "Relationship status with {x}", "p_status_default": "the group",
+        "p_highlights": "Highlights", "p_award": "Your award", "p_emoji": "Favourite emoji",
+        "p_avg": "Characters per message", "p_words": "Your words",
+        "s_rank": "Rank", "s_award": "Award",
+    },
+}
+
+
+def _num(n, lang):
+    s = f"{n:,}"
+    return s.replace(",", ".") if lang == "es" else s
+
+
+def _date_long(iso: str, lang: str) -> str:
+    d = date.fromisoformat(iso)
+    if lang == "es":
+        return f"{d.day} de {T['es']['months_long'][d.month - 1]}"
+    return f"{T['en']['months_long'][d.month - 1]} {d.day}"
+
+
+class Deck:
+    """Lista de tarjetas con temas de color rotando."""
+
+    def __init__(self, offset: int = 0):
+        self.cards: list[str] = []
+        self.i = offset
+
+    def add(self, inner: str, label: str, extra: str = "", theme: str | None = None):
+        theme = theme or THEMES[self.i % len(THEMES)]
+        self.i += 1
+        self.cards.append(
+            f'<section class="card t-{theme} {extra}" role="group" aria-roledescription="slide" aria-label="{E(label)}">'
+            '<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i>'
+            f"{inner}</section>"
+        )
+
+
+def _bars(values, labels, cls=""):
+    mx = max(values) or 1
+    top = values.index(mx)
+    out = [f'<div class="bars {cls}" aria-hidden="true">']
+    for k, (v, lab) in enumerate(zip(values, labels)):
+        h = max(2, round(100 * v / mx))
+        out.append(f'<div><span style="height:{h}%"{" class=top" if k == top else ""}></span><em>{E(lab)}</em></div>')
+    out.append("</div>")
+    return "".join(out)
+
+
+def _ticket(rows):
+    return '<div class="ticket">' + "".join(f"<div><span>{E(str(a))}</span><span>{E(str(b))}</span></div>" for a, b in rows) + "</div>"
+
+
+def _profile(hour: int, t) -> str:
+    if hour < 7:
+        return t["profile"][0] if hour >= 5 else t["profile"][4]
+    return t["profile"][1 if hour < 13 else 2 if hour < 16 else 3 if hour < 21 else 4]
+
+
+def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT_URL) -> str:
+    H = merge_defaults(humor, stats)
+    lang = H.get("lang", "es")
+    t = T[lang]
+    g = H["group"]
+    year = stats["year"]
+    persons = {p["name"]: p for p in stats["persons"]}
+    display = {p["author"]: (p.get("display_name") or p["author"]) for p in H["people"]}
+
+    def name(author):
+        return display.get(author, author)
+
+    # ---------- historia del grupo ----------
+    d = Deck()
+    d.add(f'<p class="k">{E(g["title"])}</p><p class="mega">{str(year)[:2]}<br>{str(year)[2:]}</p>'
+          f'<p class="l">{E(g.get("tagline") or t["cover_line"])}</p>', g["title"])
+    d.add(f'<p class="k">{t["sent"]}</p><p class="num">{_num(stats["total"], lang)}</p>'
+          f'<p class="l">{t["messages"]} {E(t["between"].format(people=stats["people"], per_day=str(stats["per_day"]).replace(".", "," if lang == "es" else ".")))}</p>'
+          + (f'<p class="s">{E(g["total_comment"])}</p>' if g.get("total_comment") else ""), t["sent"])
+    if g.get("theme"):
+        d.add(f'<p class="k">{t["theme"]}</p><p class="h">{E(g["theme"]["title"])}</p>'
+              + (f'<p class="l">{E(g["theme"]["text"])}</p>' if g["theme"].get("text") else ""), t["theme"])
+    if g.get("topics"):
+        items = "".join(f"<li><b>{k}</b><span>{E(x)}</span></li>" for k, x in enumerate(g["topics"][:6], 1))
+        d.add(f'<p class="k">{t["topics"]}</p><p class="h sm">{t["top5"]}</p><ol class="rank">{items}</ol>', t["topics"])
+    for k, bd in enumerate(g.get("big_days", [])[:3]):
+        n = stats["by_day"].get(bd["date"], 0)
+        d.add(f'<p class="k">{t["big_day"] if k == 0 else t["big_day_n"]}</p><p class="h sm">{E(_date_long(bd["date"], lang))}</p>'
+              f'<p class="num">{n}</p><p class="l">{t["in_one_day"]}</p>'
+              f'<p class="q sm">{E(bd["title"])}</p>' + (f'<p class="s">{E(bd["text"])}</p>' if bd.get("text") else ""),
+              t["big_day"])
+    bm = stats["by_month"]
+    active = [(v, i) for i, v in enumerate(bm) if v]
+    best = max(active)
+    worst = min(active)
+    d.add(f'<p class="k">{t["rhythm"]}</p>' + _bars(bm, [m[0] for m in t["months"]])
+          + f'<p class="l">{E(t["best_month"].format(m=t["months_long"][best[1]], n=best[0]))}</p>'
+          f'<p class="s">{E(t["worst_month"].format(m=t["months_long"][worst[1]], n=worst[0]))}</p>', t["rhythm"])
+    bh = stats["by_hour"]
+    peak = bh.index(max(bh))
+    fav = stats["by_weekday"].index(max(stats["by_weekday"]))
+    d.add(f'<p class="k">{t["clock"]}</p><p class="k">{t["peak"]}</p><p class="num">{peak}:00</p>'
+          + _bars(bh, [str(h) if h % 6 == 0 else "" for h in range(24)], "hours")
+          + f'<p class="l">{E(t["fav_day"].format(d=t["weekdays"][fav]))}</p>'
+          f'<p class="s">{E(t["night"].format(n=stats["night"]))}</p>', t["clock"])
+    emoji = stats["top_emojis"][0] if stats["top_emojis"] else None
+    rows = [(t["ticket"], year), (t["t_msgs"], _num(stats["total"], lang)), (t["t_media"], _num(stats["media"], lang)),
+            (t["t_laughs"], _num(stats["laughs"], lang)), (t["t_deleted"], stats["deleted"]),
+            (t["t_streak"], f'{stats["longest_streak"]} {t["days"]}'), (t["t_silence"], f'{stats["longest_silence"]} {t["days"]}')]
+    if emoji:
+        rows.insert(4, (t["t_emoji"], f"{emoji[0]} ×{emoji[1]}"))
+    d.add(_ticket(rows), t["ticket"])
+    top = stats["persons"][:5]
+    items = "".join(f'<li><b>{k}</b><span>{E(name(p["name"]))}</span><em>{_num(p["messages"], lang)}</em></li>' for k, p in enumerate(top, 1))
+    d.add(f'<p class="k">{t["writers"]}</p><p class="h sm">{t["top_writers"]}</p><ol class="rank">{items}</ol>', t["top_writers"])
+    if g.get("quotes"):
+        qs = "".join(f'<p class="q sm">«{E(q["text"])}»</p>' + (f'<p class="who">— {E(q["author"])}</p>' if q.get("author") else "")
+                     for q in g["quotes"][:4])
+        d.add(f'<p class="k">{t["quotes"]}</p>{qs}', t["quotes"])
+    if g.get("awards"):
+        aw = "".join(f'<li><b>{E(a["title"])}: {E(a["winner"])}</b>{E(a.get("reason", ""))}</li>' for a in g["awards"][:8])
+        d.add(f'<p class="k">{t["awards"]}</p><ul class="pts">{aw}</ul>', t["awards"])
+    rec = stats["top_days"][0]
+    tops = g.get("topics") or [w for w, _ in stats["top_words"][:5]]
+    d.add(f'<p class="k">{t["summary"]}</p><div class="sum-grid"><div><p>{t["top5"]}</p><ol>'
+          + "".join(f"<li>{E(x)}</li>" for x in tops[:5])
+          + f'</ol></div><div><p>{t["s_msgs"]}<b>{_num(stats["total"], lang)}</b></p><p>{t["s_people"]}<b>{stats["people"]}</b></p>'
+          f'<p>{t["s_day"]}<b>{rec["messages"]}</b></p></div></div>'
+          f'<p class="h sm">{E(g.get("closing") or t["thanks"].format(name=g["title"]))}</p>', t["summary"], "summary")
+    stories = [("grupo" if lang == "es" else "group", g["title"], t["group_sub"], d.cards)]
+
+    # ---------- una historia por persona ----------
+    used = {stories[0][0]}
+    for k, h in enumerate(H["people"]):
+        p = persons[h["author"]]
+        nm = name(h["author"])
+        sid = slugify(nm)
+        base, n = sid, 2
+        while sid in used:
+            sid, n = f"{base}-{n}", n + 1
+        used.add(sid)
+        d = Deck(offset=k + 1)
+        d.add(f'<p class="k">{E(t["p_kicker"].format(year=year))}</p><p class="h xl">{E(nm)}</p>'
+              f'<p class="l">{t["p_cover"]}</p><p class="q">{E(h["character"])}</p>', nm)
+        sub = t["p_rank1"] if p["rank"] == 1 else t["p_share"].format(share=str(p["share"]).replace(".", "," if lang == "es" else "."))
+        d.add(f'<p class="k">{t["p_sent"]}</p><p class="num">{_num(p["messages"], lang)}</p>'
+              f'<p class="l">{E(t["p_rank"].format(rank=p["rank"], people=stats["people"]))}</p><p class="s">{E(sub)}</p>', t["p_sent"])
+        if h.get("topics"):
+            d.add(f'<p class="k">{t["p_topics"]}</p><p class="q">{E(h["topics"])}</p>', t["p_topics"])
+        if h.get("quote"):
+            d.add(f'<p class="k">{t["p_quote"]}</p><p class="q">«{E(h["quote"])}»</p>', t["p_quote"])
+        night = f'<p class="s">{E(t["p_night"].format(n=p["night"]))}</p>' if p["night"] >= 3 else ""
+        d.add(f'<p class="k">{t["p_hour"]}</p><p class="num">{p["peak_hour"]}:00</p>'
+              + _bars(p["by_hour"], [str(x) if x % 6 == 0 else "" for x in range(24)], "hours")
+              + f'<p class="l">{E(_profile(p["peak_hour"], t))}</p><p class="s">{E(t["p_first"].format(n=p["first_of_day"]))}</p>{night}',
+              t["p_hour"])
+        if h.get("status"):
+            x = h.get("status_with") or t["p_status_default"]
+            d.add(f'<p class="k">{E(t["p_status"].format(x=x))}</p><p class="h">{E(h["status"])}</p>', t["p_status"].format(x=x))
+        em = p["top_emojis"][0][0] if p["top_emojis"] else "—"
+        rows = [(nm, year), (t["t_msgs"], _num(p["messages"], lang)), (t["t_media"], p["media"]),
+                (t["t_laughs"], p["laughs"]), (t["t_deleted"], p["deleted"]),
+                (t["p_avg"], str(p["avg_length"]).replace(".", "," if lang == "es" else ".")), (t["p_emoji"], em)]
+        d.add(_ticket(rows), t["ticket"])
+        if h.get("highlights"):
+            d.add(f'<p class="k">{t["p_highlights"]}</p><ul class="pts">'
+                  + "".join(f"<li>{E(x)}</li>" for x in h["highlights"][:4]) + "</ul>", t["p_highlights"])
+        aw = h.get("award") or {"title": h["character"]}
+        d.add(f'<p class="k">{t["p_award"]}</p><p class="h sm">{E(aw["title"])}</p>'
+              + (f'<p class="l">{E(aw["reason"])}</p>' if aw.get("reason") else "")
+              + f'<div class="sum-grid"><div><p>{t["s_msgs"]}<b>{_num(p["messages"], lang)}</b></p></div>'
+              f'<div><p>{t["s_rank"]}<b>#{p["rank"]}</b></p></div></div>'
+              f'<p class="h sm">{E(t["thanks"].format(name=nm))}</p>', t["p_award"], "summary")
+        stories.append((sid, nm, h["character"], d.cards))
+
+    return _page(stories, stats, g, t, lang, credit_url)
+
+
+def _page(stories, stats, g, t, lang, credit_url):
+    css = (ASSETS / "style.css").read_text(encoding="utf-8")
+    js = (ASSETS / "player.js").read_text(encoding="utf-8")
+    labels = json.dumps({"card": t["card"], "pause": t["pause"], "play": t["play"]}, ensure_ascii=False)
+    tiles_group, tiles_people = [], []
+    for k, (sid, title, sub, _) in enumerate(stories):
+        theme = THEMES[k % len(THEMES)]
+        tile = (f'<button class="tile t-{theme}" data-story="{E(sid)}" aria-label="{E(title)}: {E(sub)}">'
+                f'<span class="tile-name">{E(title)}</span><span class="tile-sub">{E(sub)}</span></button>')
+        (tiles_group if k == 0 else tiles_people).append(tile)
+    templates = "".join(
+        f'<template id="story-{E(sid)}" data-title="{E(title)}">{"".join(cards)}</template>' for sid, title, _, cards in stories
+    )
+    credit = (f'{E(t["made"])} → <a href="{E(credit_url)}" target="_blank" rel="noopener">'
+              f'{E(credit_url.replace("https://", ""))}</a>')
+    year = stats["year"]
+    intro = t["intro"].format(total=_num(stats["total"], lang), people=stats["people"])
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="generator" content="Rebobinado">
+<title>{E(g["title"])} · {year}</title>
+<style>{css}</style>
+</head>
+<body>
+<main class="home">
+  <header class="home-head">
+    <p class="eyebrow">{E(t["your_year"].format(year=year))}</p>
+    <h1>{E(g["title"])}<span>{year}</span></h1>
+    <p class="intro">{E(intro)}</p>
+  </header>
+  <h2>{t["group"]}</h2>
+  <div class="grid solo">{"".join(tiles_group)}</div>
+  <h2>{t["people"]}</h2>
+  <div class="grid">{"".join(tiles_people)}</div>
+  <p class="credit">{credit}</p>
+</main>
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="{E(g["title"])}" tabindex="-1" hidden>
+  <div class="frame">
+    <div class="progress" aria-hidden="true"></div>
+    <p class="player-title"></p>
+    <div class="controls">
+      <button class="pause" type="button" aria-label="{t["pause"]}">❚❚</button>
+      <button class="close" type="button" aria-label="{t["close"]}">✕</button>
+    </div>
+    <div class="stage"></div>
+    <button class="tap prev" type="button" aria-label="{t["prev"]}"></button>
+    <button class="tap next" type="button" aria-label="{t["next"]}"></button>
+    <p class="made">{credit}</p>
+    <p class="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+  </div>
+</div>
+{templates}
+<script type="application/json" id="rb-labels">{labels}</script>
+<script>{js}</script>
+</body>
+</html>
+"""

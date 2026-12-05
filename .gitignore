@@ -1,4 +1,11 @@
-node_modules/
+# Chats reales y resultados: nunca al repositorio
 *.zip
 chats/
 private/
+salida/
+rebobinado-*/
+!examples/**
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

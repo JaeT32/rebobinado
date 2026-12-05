@@ -1,0 +1,12 @@
+[1/1/26, 10:00:00] Cuadrilla Test: ‎Los mensajes y las llamadas están cifrados de extremo a extremo.
+[1/1/26, 10:00:05] Cuadrilla Test: ‎Ana creó el grupo «Cuadrilla Test».
+[1/1/26, 10:01:10] Ana: Hola a todos
+[1/1/26, 10:02:00] Bea: ‎imagen omitida
+[1/1/26, 10:02:30] Bea: ‎audio omitido
+[1/1/26, 10:03:00] Bea: ‎sticker omitido
+[15/3/26, 22:10:05] Carlos: ‎Se eliminó este mensaje.
+[15/3/26, 22:11:00] Carlos: Mensaje
+en dos líneas
+[15/3/26, 22:12:00] Ana: ‎<adjunto: 00000012-PHOTO-2026-03-15-22-12-00.jpg>
+[15/3/26, 22:13:00] Cuadrilla Test: ‎Ana añadió a Dani
+[16/3/26, 08:00:00] Dani: jsjsjs buenos días
