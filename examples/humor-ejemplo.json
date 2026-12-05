@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "lang": "es",
+  "group": {
+    "title": "Los del Trastero",
+    "tagline": "Un año de Excels, masa madre y una barbacoa que tardó nueve meses en llegar (y llovió).",
+    "total_comment": "Y aun así nadie consiguió que Iker llegara a tiempo… hasta septiembre.",
+    "theme": {
+      "title": "La barbacoa eterna",
+      "text": "Propuesta en enero, aplazada en febrero, en mayo y en el Excel. Se hizo el 19 de septiembre. Diluvió. Acabó en un garaje y fue la mejor de la historia."
+    },
+    "topics": [
+      "La barbacoa (y sus aplazamientos)",
+      "El Excel de Nerea y sus pestañas",
+      "Gertrudis, la masa madre",
+      "«Estoy saliendo»",
+      "Las teorías de Dani a las 3:00"
+    ],
+    "big_days": [
+      {
+        "date": "2026-09-19",
+        "title": "La barbacoa existió",
+        "text": "Iker llegó en hora, salió el sol, Dani avisó de que algo malo iba a pasar… y diluvió. Plan B: la «garajecoa». Tachado del Excel ✅"
+      },
+      {
+        "date": "2026-04-12",
+        "title": "Lucía y su media maratón",
+        "text": "1:52:40, mejor marca, retransmisión en directo de Dani sin dormir, pancarta «Corre que viene el Excel» y un audio de Txema de 4 minutos y 12 segundos."
+      },
+      {
+        "date": "2026-11-14",
+        "title": "El karaoke del siglo",
+        "text": "Iker fue el primero en llegar (sí, de verdad) y luego cantó «Bailando». Patrimonio de la humanidad."
+      }
+    ],
+    "quotes": [
+      { "text": "Tráfico mental", "author": "Iker" },
+      { "text": "Es la barbacoa de Schrödinger: existe y no existe a la vez", "author": "Txema" },
+      { "text": "Las 4 de la mañana es la hora más honesta del día", "author": "Dani" },
+      { "text": "Ah es verdad, estoy aquí", "author": "Iker" }
+    ],
+    "awards": [
+      { "title": "Hoja de cálculo humana", "winner": "Nerea", "reason": "Excel para la barbacoa, la casa rural, la media maratón y las excusas de Iker." },
+      { "title": "Remontada del año", "winner": "Iker", "reason": "De «estoy saliendo» a llegar el primero al karaoke. Nadie lo vio venir." },
+      { "title": "Búho de oro", "winner": "Dani", "reason": "Sus teorías llegan cuando el resto duerme." },
+      { "title": "Risa oficial", "winner": "Oihane", "reason": "32 mensajes de pura carcajada. Sin ella, los chistes de Txema no existirían." },
+      { "title": "Resurrección del año", "winner": "Maite", "reason": "Gertrudis murió en agosto y volvió en septiembre. Milagro de nevera." },
+      { "title": "Madrugadora sin piedad", "winner": "Lucía", "reason": "Cuando escribís «buenos días», ella ya ha corrido 12 km." },
+      { "title": "Chiste por mensaje", "winner": "Txema", "reason": "El que más escribe. Calcula cuántos eran chistes. Mejor no." }
+    ],
+    "closing": "Gracias, Trasteros"
+  },
+  "people": [
+    {
+      "author": "Txema",
+      "character": "El calendario de chistes",
+      "topics": "Juegos de palabras, audios de cuatro minutos y chorizos a la plancha. Tiene un chiste para cada mes (y para cada mensaje).",
+      "quote": "Tengo uno para cada mes. Es un calendario de adviento pero de chistes",
+      "status_with": "los juegos de palabras",
+      "status": "Matrimonio feliz (el resto, no tanto)",
+      "highlights": [
+        "Bautizó la «garajecoa» bajo el diluvio",
+        "Mandó un audio de 4:12 porque «había sentido mucho»",
+        "«Descanse en pan»: le robaron el chiste y aún no lo ha superado"
+      ],
+      "award": { "title": "Más mensajes del grupo", "reason": "84 mensajes. Los chistes cuentan doble (para mal)." }
+    },
+    {
+      "author": "Nerea",
+      "character": "La que lo tiene todo en un Excel",
+      "topics": "Fechas, encuestas, listas de la compra y pestañas de colores. Si no está en el Excel, no existe.",
+      "quote": "Verde significa CONFIRMADO",
+      "status_with": "el Excel",
+      "status": "Relación seria (con código de colores)",
+      "highlights": [
+        "Creó la pestaña «Excusas de Iker» y la rellenó ella",
+        "Hizo un Excel de tiempos de paso para una carrera que no era suya",
+        "Por fin tachó la barbacoa: ✅"
+      ],
+      "award": { "title": "Directora general del Trastero", "reason": "Sin ella seguiríamos aplazando la barbacoa a 2031." }
+    },
+    {
+      "author": "Maite",
+      "character": "La madre de Gertrudis",
+      "topics": "Masa madre, hogazas, esquejes y potus felices. Y la fotógrafa oficial de cada momento.",
+      "quote": "No es un bote de harina, es un ser vivo y tiene más carácter que vosotros",
+      "status_with": "Gertrudis",
+      "status": "Amor eterno (con una muerte y una resurrección)",
+      "highlights": [
+        "Gertrudis murió en la ola de calor y volvió en septiembre",
+        "Ofreció su garaje cuando la barbacoa se convirtió en cocido",
+        "Llevó a Gertrudis II a la casa rural en un táper con mantita"
+      ],
+      "award": { "title": "Corresponsal gráfica", "reason": "Pancarta, diluvio, karaoke: si pasó, Maite tiene la foto." }
+    },
+    {
+      "author": "Iker",
+      "character": "El que siempre está saliendo",
+      "topics": "Estar saliendo, estar aparcando, haber tráfico y, desde septiembre, llegar el primero.",
+      "quote": "Estoy saliendo",
+      "status_with": "la puntualidad",
+      "status": "Reconciliación inesperada",
+      "highlights": [
+        "Tardó 2 horas y 53 minutos en recorrer 400 metros",
+        "Llegó a la meta de la media maratón cuando Lucía ya estaba duchada",
+        "Llegó el primero al karaoke. Dani cree que es una simulación"
+      ],
+      "award": { "title": "Hombre nuevo", "reason": "Dijo que lo era y, contra todo pronóstico, era verdad." }
+    },
+    {
+      "author": "Dani",
+      "character": "El teórico de las 3 de la mañana",
+      "topics": "Teorías: palomas espía, calcetines que se mudan, Excels con conciencia y casas rurales con fantasmas de 1987.",
+      "quote": "Dormir es para gente sin teorías",
+      "status_with": "el sueño",
+      "status": "Lo dejamos hace tiempo",
+      "highlights": [
+        "Predijo que la barbacoa no se haría. Luego, que llovería. Acertó las dos",
+        "Retransmitió la media maratón sin haberse acostado",
+        "Quedó último en el juego por acusar a todos de fantasmas"
+      ],
+      "award": { "title": "Búho del año", "reason": "Su hora punta es la medianoche. La de su teoría favorita, las 3:12." }
+    },
+    {
+      "author": "Oihane",
+      "character": "La risa del grupo",
+      "topics": "JAJAJAJA, memes, stickers y ganar al juego de mesa sin despeinarse.",
+      "quote": "noooo el excel no",
+      "status_with": "las mayúsculas",
+      "status": "Inseparables (JAJAJAJA)",
+      "highlights": [
+        "El mensaje más corto del grupo, la carcajada más larga",
+        "Invicta en el juego de mesa de 1987 😎",
+        "Dúo legendario con Lucía en el karaoke"
+      ],
+      "award": { "title": "Público ideal", "reason": "Sin ella, Txema ya habría dejado los chistes." }
+    },
+    {
+      "author": "Lucía",
+      "character": "La que ya ha corrido",
+      "topics": "Kilómetros antes del trabajo, agujetas de otro nivel, zapatillas con 800 km y amaneceres desde el puente.",
+      "quote": "Nerea te quiero pero no voy a mirar un Excel corriendo",
+      "status_with": "las 7 de la mañana",
+      "status": "Cita diaria",
+      "highlights": [
+        "Media maratón en 1:52:40: mejor marca",
+        "Convocó a correr el 1 de enero a las 7:00. Nadie fue",
+        "Le dolía más la garganta tras el karaoke que el km 20"
+      ],
+      "award": { "title": "Medalla de oro del Trastero", "reason": "La única del grupo que ha corrido 21 km y llegado antes que Iker." }
+    }
+  ]
+}

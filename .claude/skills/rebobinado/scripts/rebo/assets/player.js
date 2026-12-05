@@ -105,7 +105,7 @@
 
   function setPaused(value) {
     paused = value;
-    pauseBtn.textContent = paused ? "▶" : "❚❚";
+    pauseBtn.classList.toggle("paused", paused);
     pauseBtn.setAttribute("aria-label", paused ? labels.play : labels.pause);
     if (paused) stop(); else if (current) start();
   }
@@ -163,5 +163,6 @@
 
   // Gancho para pruebas automáticas.
   window.rebobinado = { open: open, close: close, next: next, prev: prev,
+    pause: function () { setPaused(true); }, show: show,
     state: function () { return { story: current, card: index, cards: cards.length, paused: paused }; } };
 })();

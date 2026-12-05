@@ -131,6 +131,24 @@ def _bars(values, labels, cls=""):
     return "".join(out)
 
 
+def _hsize(text: str, base: str = "") -> str:
+    """Clase de tamaño para un titular en mayúsculas: baja un escalón si hay palabras largas."""
+    longest = max((len(w) for w in text.split()), default=0)
+    steps = ["xl", "", "sm", "xs"]
+    i = steps.index(base)
+    if longest > 7 and base == "xl":
+        i += 1
+    if longest > 10:
+        i += 1
+    if longest > 14 or len(text) > 34:
+        i += 1
+    return "h " + steps[min(i, len(steps) - 1)]
+
+
+def _qsize(text: str) -> str:
+    return "q xl" if len(text) <= 28 else "q" if len(text) <= 90 else "q sm"
+
+
 def _ticket(rows):
     return '<div class="ticket">' + "".join(f"<div><span>{E(str(a))}</span><span>{E(str(b))}</span></div>" for a, b in rows) + "</div>"
 
@@ -161,14 +179,14 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
           f'<p class="l">{t["messages"]} {E(t["between"].format(people=stats["people"], per_day=str(stats["per_day"]).replace(".", "," if lang == "es" else ".")))}</p>'
           + (f'<p class="s">{E(g["total_comment"])}</p>' if g.get("total_comment") else ""), t["sent"])
     if g.get("theme"):
-        d.add(f'<p class="k">{t["theme"]}</p><p class="h">{E(g["theme"]["title"])}</p>'
+        d.add(f'<p class="k">{t["theme"]}</p><p class="{_hsize(g["theme"]["title"])}">{E(g["theme"]["title"])}</p>'
               + (f'<p class="l">{E(g["theme"]["text"])}</p>' if g["theme"].get("text") else ""), t["theme"])
     if g.get("topics"):
         items = "".join(f"<li><b>{k}</b><span>{E(x)}</span></li>" for k, x in enumerate(g["topics"][:6], 1))
         d.add(f'<p class="k">{t["topics"]}</p><p class="h sm">{t["top5"]}</p><ol class="rank">{items}</ol>', t["topics"])
     for k, bd in enumerate(g.get("big_days", [])[:3]):
         n = stats["by_day"].get(bd["date"], 0)
-        d.add(f'<p class="k">{t["big_day"] if k == 0 else t["big_day_n"]}</p><p class="h sm">{E(_date_long(bd["date"], lang))}</p>'
+        d.add(f'<p class="k">{t["big_day"] if k == 0 else t["big_day_n"]}</p><p class="{_hsize(_date_long(bd["date"], lang), "sm")}">{E(_date_long(bd["date"], lang))}</p>'
               f'<p class="num">{n}</p><p class="l">{t["in_one_day"]}</p>'
               f'<p class="q sm">{E(bd["title"])}</p>' + (f'<p class="s">{E(bd["text"])}</p>' if bd.get("text") else ""),
               t["big_day"])
@@ -200,9 +218,10 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
         qs = "".join(f'<p class="q sm">«{E(q["text"])}»</p>' + (f'<p class="who">— {E(q["author"])}</p>' if q.get("author") else "")
                      for q in g["quotes"][:4])
         d.add(f'<p class="k">{t["quotes"]}</p>{qs}', t["quotes"])
-    if g.get("awards"):
-        aw = "".join(f'<li><b>{E(a["title"])}: {E(a["winner"])}</b>{E(a.get("reason", ""))}</li>' for a in g["awards"][:8])
-        d.add(f'<p class="k">{t["awards"]}</p><ul class="pts">{aw}</ul>', t["awards"])
+    awards = g.get("awards", [])[:8]
+    for k in range(0, len(awards), 4):  # máximo 4 premios por tarjeta
+        aw = "".join(f'<li><b>{E(a["title"])}: {E(a["winner"])}</b>{E(a.get("reason", ""))}</li>' for a in awards[k:k + 4])
+        d.add(f'<p class="k">{t["awards"]}</p><ul class="pts awards">{aw}</ul>', t["awards"])
     rec = stats["top_days"][0]
     tops = g.get("topics") or [w for w, _ in stats["top_words"][:5]]
     d.add(f'<p class="k">{t["summary"]}</p><div class="sum-grid"><div><p>{t["top5"]}</p><ol>'
@@ -223,7 +242,7 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
             sid, n = f"{base}-{n}", n + 1
         used.add(sid)
         d = Deck(offset=k + 1)
-        d.add(f'<p class="k">{E(t["p_kicker"].format(year=year))}</p><p class="h xl">{E(nm)}</p>'
+        d.add(f'<p class="k">{E(t["p_kicker"].format(year=year))}</p><p class="{_hsize(nm, "xl")}">{E(nm)}</p>'
               f'<p class="l">{t["p_cover"]}</p><p class="q">{E(h["character"])}</p>', nm)
         sub = t["p_rank1"] if p["rank"] == 1 else t["p_share"].format(share=str(p["share"]).replace(".", "," if lang == "es" else "."))
         d.add(f'<p class="k">{t["p_sent"]}</p><p class="num">{_num(p["messages"], lang)}</p>'
@@ -231,7 +250,7 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
         if h.get("topics"):
             d.add(f'<p class="k">{t["p_topics"]}</p><p class="q">{E(h["topics"])}</p>', t["p_topics"])
         if h.get("quote"):
-            d.add(f'<p class="k">{t["p_quote"]}</p><p class="q">«{E(h["quote"])}»</p>', t["p_quote"])
+            d.add(f'<p class="k">{t["p_quote"]}</p><p class="{_qsize(h["quote"])}">«{E(h["quote"])}»</p>', t["p_quote"])
         night = f'<p class="s">{E(t["p_night"].format(n=p["night"]))}</p>' if p["night"] >= 3 else ""
         d.add(f'<p class="k">{t["p_hour"]}</p><p class="num">{p["peak_hour"]}:00</p>'
               + _bars(p["by_hour"], [str(x) if x % 6 == 0 else "" for x in range(24)], "hours")
@@ -239,7 +258,7 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
               t["p_hour"])
         if h.get("status"):
             x = h.get("status_with") or t["p_status_default"]
-            d.add(f'<p class="k">{E(t["p_status"].format(x=x))}</p><p class="h">{E(h["status"])}</p>', t["p_status"].format(x=x))
+            d.add(f'<p class="k">{E(t["p_status"].format(x=x))}</p><p class="{_hsize(h["status"])}">{E(h["status"])}</p>', t["p_status"].format(x=x))
         em = p["top_emojis"][0][0] if p["top_emojis"] else "—"
         rows = [(nm, year), (t["t_msgs"], _num(p["messages"], lang)), (t["t_media"], p["media"]),
                 (t["t_laughs"], p["laughs"]), (t["t_deleted"], p["deleted"]),
@@ -249,7 +268,7 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
             d.add(f'<p class="k">{t["p_highlights"]}</p><ul class="pts">'
                   + "".join(f"<li>{E(x)}</li>" for x in h["highlights"][:4]) + "</ul>", t["p_highlights"])
         aw = h.get("award") or {"title": h["character"]}
-        d.add(f'<p class="k">{t["p_award"]}</p><p class="h sm">{E(aw["title"])}</p>'
+        d.add(f'<p class="k">{t["p_award"]}</p><p class="{_hsize(aw["title"], "sm")}">{E(aw["title"])}</p>'
               + (f'<p class="l">{E(aw["reason"])}</p>' if aw.get("reason") else "")
               + f'<div class="sum-grid"><div><p>{t["s_msgs"]}<b>{_num(p["messages"], lang)}</b></p></div>'
               f'<div><p>{t["s_rank"]}<b>#{p["rank"]}</b></p></div></div>'
@@ -304,8 +323,8 @@ def _page(stories, stats, g, t, lang, credit_url):
     <div class="progress" aria-hidden="true"></div>
     <p class="player-title"></p>
     <div class="controls">
-      <button class="pause" type="button" aria-label="{t["pause"]}">❚❚</button>
-      <button class="close" type="button" aria-label="{t["close"]}">✕</button>
+      <button class="pause" type="button" aria-label="{t["pause"]}"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button class="close" type="button" aria-label="{t["close"]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg></button>
     </div>
     <div class="stage"></div>
     <button class="tap prev" type="button" aria-label="{t["prev"]}"></button>

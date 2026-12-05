@@ -38,6 +38,7 @@ mensaje eliminado omitido multimedia archivo adjunto editado imagen audio video 
 https http www com that this with have from they what your just about will would there
 their which when were been them then than some like know dont cant yeah okay hahaha
 image omitted media deleted message edited
+alguien quiere quieres visto casi dejo deje llevo pasa paso hora horas cosa cosas
 """.split())
 
 WEEKDAYS = 7

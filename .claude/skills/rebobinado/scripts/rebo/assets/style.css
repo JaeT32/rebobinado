@@ -80,6 +80,8 @@ button { font: inherit; color: inherit; }
 @supports not (height: 100dvh) {
   .frame { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); }
 }
+/* En el móvil, la historia ocupa toda la pantalla; en pantallas grandes, una tarjeta 9:16. */
+@media (max-width: 599px) { .frame { width: 100vw; height: 100vh; height: 100dvh; } }
 @media (min-width: 600px) { .frame { border-radius: 22px; height: min(94vh, calc(100vw * 16 / 9)); width: min(100vw, calc(94vh * 9 / 16)); } }
 .progress { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; }
 .progress span { flex: 1; height: 3px; border-radius: 3px; background: #ffffff55; overflow: hidden; }
@@ -88,8 +90,11 @@ button { font: inherit; color: inherit; }
 .controls { position: absolute; z-index: 4; top: 22px; right: 8px; display: flex; gap: 4px; }
 .controls button {
   width: 40px; height: 40px; border: 0; border-radius: 50%; background: #00000033; cursor: pointer;
-  font-size: 17px; line-height: 40px; color: #fff; backdrop-filter: blur(6px);
+  display: grid; place-items: center; color: #fff; backdrop-filter: blur(6px);
 }
+.controls svg { width: 18px; height: 18px; fill: currentColor; }
+.pause .i-play, .pause.paused .i-pause { display: none; }
+.pause.paused .i-play { display: block; }
 .player-title { position: absolute; z-index: 4; top: 30px; left: 14px; margin: 0; font: 700 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px #0006; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tap { position: absolute; z-index: 2; top: 70px; bottom: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tap.prev { left: 0; width: 34%; }
@@ -118,15 +123,17 @@ button { font: inherit; color: inherit; }
 .card .on-in { animation: rise .6s .12s both cubic-bezier(.2, .8, .2, 1); }
 
 .k { font: 800 3.6cqw/1.1 var(--body); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.h { font: 900 11cqw/.92 var(--display); font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere; hyphens: auto; }
+.h { font: 900 11cqw/.92 var(--display); font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: break-word; }
 .h.xl { font-size: 17cqw; }
 .h.sm { font-size: 8.4cqw; }
+.h.xs { font-size: 6.6cqw; }
 .mega { font: 900 30cqw/.82 var(--display); font-stretch: 125%; letter-spacing: -.05em; }
 .num { font: 900 23cqw/.9 var(--display); font-stretch: 125%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .l { font: 700 5.4cqw/1.25 var(--body); }
 .s { font: 500 4.2cqw/1.35 var(--body); opacity: .88; }
 .q { font: 800 7.2cqw/1.12 var(--display); letter-spacing: -.01em; }
 .q.sm { font-size: 5.6cqw; }
+.q.xl { font-size: 11cqw; line-height: 1; }
 .who { font: 700 4cqw/1.2 var(--body); opacity: .8; margin-top: -1.5cqw !important; }
 .pill { align-self: flex-start; padding: 1.6cqw 3.4cqw; border-radius: 99px; background: var(--fg); color: var(--bg); font: 800 4cqw/1 var(--body); }
 
@@ -138,6 +145,8 @@ ul.pts { list-style: none; padding: 0; display: grid; gap: 3cqw; }
 ul.pts li { position: relative; padding-left: 7cqw; font: 650 4.9cqw/1.28 var(--body); }
 ul.pts li::before { content: ""; position: absolute; left: 0; top: 1.6cqw; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: var(--fg); opacity: .8; }
 ul.pts li b { display: block; font-weight: 900; }
+ul.pts.awards li { font-size: 4.3cqw; font-weight: 550; }
+ul.pts.awards li b { font-size: 5cqw; }
 
 .bars { display: flex; align-items: flex-end; gap: 1.2cqw; height: 34cqw; }
 .bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1cqw; }
@@ -159,7 +168,7 @@ ul.pts li b { display: block; font-weight: 900; }
 .ticket div { display: flex; justify-content: space-between; gap: 3cqw; padding: 1.4cqw 0; border-bottom: .4cqw dashed #18151f33; }
 .ticket div:first-child { font-weight: 900; text-transform: uppercase; border-bottom-style: solid; }
 .ticket div:last-child { border: 0; }
-.ticket span:last-child { text-align: right; }
+.ticket span:last-child { text-align: right; white-space: nowrap; }
 
 .summary { justify-content: space-between; }
 .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="generator" content="Rebobinado">
+<title>Los del Trastero · 2026</title>
+<style>/* Rebobinado — estilos de la página generada. Sin fuentes externas: todo funciona sin conexión. */
+:root {
+  --ink: #0b0b0e;
+  --paper: #f6f3ec;
+  --muted: #a7a3b4;
+  --line: #ffffff1f;
+  --display: "Archivo Black", "Arial Black", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--ink); color: var(--paper);
+  font: 16px/1.45 var(--body);
+}
+body.playing { overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #c6f432; outline-offset: 3px; }
+
+/* ---------- portada ---------- */
+.home { max-width: 980px; margin: 0 auto; padding: 40px 16px 24px; }
+.home-head { position: relative; padding: 28px 0 8px; }
+.home-head::before {
+  content: ""; position: absolute; inset: -40px -16px auto; height: 320px; z-index: -1;
+  background:
+    radial-gradient(40% 60% at 15% 40%, #ff5a4e88, transparent 70%),
+    radial-gradient(35% 55% at 70% 30%, #8b5cf688, transparent 70%),
+    radial-gradient(30% 50% at 95% 70%, #c6f43255, transparent 70%);
+  filter: blur(30px);
+}
+.eyebrow { margin: 0; font: 700 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.home h1 {
+  margin: 14px 0 12px; font: 900 clamp(44px, 11vw, 104px)/.9 var(--display); font-stretch: 125%;
+  letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.home h1 span { display: block; color: #c6f432; }
+.intro { max-width: 46ch; margin: 0 0 8px; color: #d9d5e3; font-size: 17px; }
+.home h2 { margin: 36px 0 14px; font: 800 14px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.grid.solo { grid-template-columns: 1fr; }
+.tile {
+  position: relative; overflow: hidden; aspect-ratio: 3 / 4; padding: 14px; border: 0; border-radius: 18px;
+  display: flex; flex-direction: column; justify-content: flex-end; text-align: left; cursor: pointer;
+  background: var(--bg); color: var(--fg); isolation: isolate;
+  transition: transform .2s ease;
+}
+.grid.solo .tile { aspect-ratio: auto; min-height: 180px; }
+.tile::before, .tile::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(28px); opacity: .9;
+}
+.tile::before { width: 75%; height: 60%; top: -12%; right: -20%; background: var(--b1); }
+.tile::after { width: 60%; height: 55%; bottom: 10%; left: -25%; background: var(--b2); }
+.tile:hover { transform: translateY(-3px) rotate(-.6deg); }
+.tile-name { font: 900 clamp(22px, 5vw, 30px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.grid.solo .tile-name { font-size: clamp(30px, 8vw, 52px); }
+.tile-sub { margin-top: 8px; font-size: 13px; line-height: 1.25; opacity: .85; }
+.credit { margin: 48px 0 8px; font-size: 13px; color: var(--muted); text-align: center; }
+.credit a { color: inherit; }
+
+/* ---------- temas de color ---------- */
+.t-coral  { --bg: #ff5a4e; --fg: #1d0907; --b1: #ffb020; --b2: #ff2d87; --b3: #ffd6a0; }
+.t-lime   { --bg: #c6f432; --fg: #0d1600; --b1: #23d18b; --b2: #f8ff6b; --b3: #6ee7b7; }
+.t-violet { --bg: #2b1460; --fg: #f4ecff; --b1: #8b5cf6; --b2: #ec4899; --b3: #6366f1; }
+.t-night  { --bg: #0f1b33; --fg: #e9f2ff; --b1: #2563eb; --b2: #22d3ee; --b3: #7c3aed; }
+.t-pink   { --bg: #ff8fcf; --fg: #2a0018; --b1: #ff4fa3; --b2: #ffd1ea; --b3: #c084fc; }
+.t-forest { --bg: #0d3b2e; --fg: #dcffe9; --b1: #10b981; --b2: #a3e635; --b3: #0ea5e9; }
+.t-sun    { --bg: #ffb020; --fg: #1f1300; --b1: #ff5a4e; --b2: #fff36b; --b3: #ff8fcf; }
+
+/* ---------- reproductor de historias ---------- */
+.player {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+  background: #050507; outline: none;
+}
+.player[hidden] { display: none; }
+.frame {
+  position: relative; width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9));
+  max-height: 100dvh; overflow: hidden; container-type: inline-size;
+}
+@supports not (height: 100dvh) {
+  .frame { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); }
+}
+/* En el móvil, la historia ocupa toda la pantalla; en pantallas grandes, una tarjeta 9:16. */
+@media (max-width: 599px) { .frame { width: 100vw; height: 100vh; height: 100dvh; } }
+@media (min-width: 600px) { .frame { border-radius: 22px; height: min(94vh, calc(100vw * 16 / 9)); width: min(100vw, calc(94vh * 9 / 16)); } }
+.progress { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; }
+.progress span { flex: 1; height: 3px; border-radius: 3px; background: #ffffff55; overflow: hidden; }
+.progress i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+.progress .done i { transform: scaleX(1); }
+.controls { position: absolute; z-index: 4; top: 22px; right: 8px; display: flex; gap: 4px; }
+.controls button {
+  width: 40px; height: 40px; border: 0; border-radius: 50%; background: #00000033; cursor: pointer;
+  display: grid; place-items: center; color: #fff; backdrop-filter: blur(6px);
+}
+.controls svg { width: 18px; height: 18px; fill: currentColor; }
+.pause .i-play, .pause.paused .i-pause { display: none; }
+.pause.paused .i-play { display: block; }
+.player-title { position: absolute; z-index: 4; top: 30px; left: 14px; margin: 0; font: 700 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px #0006; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tap { position: absolute; z-index: 2; top: 70px; bottom: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tap.prev { left: 0; width: 34%; }
+.tap.next { right: 0; width: 66%; }
+.stage { position: absolute; inset: 0; }
+
+/* ---------- tarjetas ---------- */
+.card {
+  position: absolute; inset: 0; display: none; overflow: hidden; isolation: isolate;
+  background: var(--bg); color: var(--fg); padding: 84px 8cqw 9cqw;
+  flex-direction: column; justify-content: center; gap: 3cqw;
+}
+.card.on { display: flex; animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
+.blob { position: absolute; z-index: -2; border-radius: 50%; filter: blur(14cqw); opacity: .85; }
+.blob.b1 { width: 85cqw; height: 85cqw; background: var(--b1); top: -22cqw; right: -30cqw; animation: drift1 14s ease-in-out infinite alternate; }
+.blob.b2 { width: 70cqw; height: 70cqw; background: var(--b2); bottom: -18cqw; left: -28cqw; animation: drift2 17s ease-in-out infinite alternate; }
+.blob.b3 { width: 45cqw; height: 45cqw; background: var(--b3); top: 45%; left: 40%; opacity: .55; animation: drift1 11s ease-in-out infinite alternate-reverse; }
+.grain {
+  position: absolute; inset: 0; z-index: -1; opacity: .16; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes drift1 { to { transform: translate(-12cqw, 10cqw) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(14cqw, -8cqw) scale(.9); } }
+@keyframes rise { from { opacity: 0; transform: translateY(4cqw) scale(.985); } }
+.card > * { margin: 0; }
+.card .on-in { animation: rise .6s .12s both cubic-bezier(.2, .8, .2, 1); }
+
+.k { font: 800 3.6cqw/1.1 var(--body); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.h { font: 900 11cqw/.92 var(--display); font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: break-word; }
+.h.xl { font-size: 17cqw; }
+.h.sm { font-size: 8.4cqw; }
+.h.xs { font-size: 6.6cqw; }
+.mega { font: 900 30cqw/.82 var(--display); font-stretch: 125%; letter-spacing: -.05em; }
+.num { font: 900 23cqw/.9 var(--display); font-stretch: 125%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.l { font: 700 5.4cqw/1.25 var(--body); }
+.s { font: 500 4.2cqw/1.35 var(--body); opacity: .88; }
+.q { font: 800 7.2cqw/1.12 var(--display); letter-spacing: -.01em; }
+.q.sm { font-size: 5.6cqw; }
+.q.xl { font-size: 11cqw; line-height: 1; }
+.who { font: 700 4cqw/1.2 var(--body); opacity: .8; margin-top: -1.5cqw !important; }
+.pill { align-self: flex-start; padding: 1.6cqw 3.4cqw; border-radius: 99px; background: var(--fg); color: var(--bg); font: 800 4cqw/1 var(--body); }
+
+ol.rank { list-style: none; padding: 0; display: grid; gap: 2.4cqw; }
+ol.rank li { display: grid; grid-template-columns: 9cqw 1fr auto; align-items: baseline; gap: 2cqw; font: 800 5.6cqw/1.15 var(--body); }
+ol.rank li b { font: 900 7cqw/1 var(--display); opacity: .55; }
+ol.rank li em { font-style: normal; font-weight: 600; opacity: .75; font-size: 4.4cqw; }
+ul.pts { list-style: none; padding: 0; display: grid; gap: 3cqw; }
+ul.pts li { position: relative; padding-left: 7cqw; font: 650 4.9cqw/1.28 var(--body); }
+ul.pts li::before { content: ""; position: absolute; left: 0; top: 1.6cqw; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: var(--fg); opacity: .8; }
+ul.pts li b { display: block; font-weight: 900; }
+ul.pts.awards li { font-size: 4.3cqw; font-weight: 550; }
+ul.pts.awards li b { font-size: 5cqw; }
+
+.bars { display: flex; align-items: flex-end; gap: 1.2cqw; height: 34cqw; }
+.bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1cqw; }
+.bars span { width: 100%; min-height: 2px; border-radius: 1.4cqw 1.4cqw .4cqw .4cqw; background: var(--fg); opacity: .85; transform-origin: bottom; }
+.card.on .bars span { animation: grow .7s .15s both cubic-bezier(.2, .8, .2, 1); }
+.bars span.top { opacity: 1; box-shadow: 0 0 0 .6cqw var(--b1); }
+.bars em { font: 700 2.8cqw/1 var(--body); font-style: normal; opacity: .7; }
+.bars.hours { gap: .5cqw; height: 26cqw; }
+.bars.hours em { font-size: 2.3cqw; }
+@keyframes grow { from { transform: scaleY(0); } }
+
+.ticket {
+  background: var(--paper); color: #18151f; border-radius: 3cqw; padding: 5cqw 5.5cqw;
+  font: 600 4.2cqw/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; transform: rotate(-1.2deg);
+  box-shadow: 0 3cqw 8cqw #0005;
+  -webkit-mask: radial-gradient(2.2cqw at 50% 0, #0000 98%, #000) 50% 0 / 6cqw 51% repeat-x,
+                radial-gradient(2.2cqw at 50% 100%, #0000 98%, #000) 50% 100% / 6cqw 51% repeat-x;
+}
+.ticket div { display: flex; justify-content: space-between; gap: 3cqw; padding: 1.4cqw 0; border-bottom: .4cqw dashed #18151f33; }
+.ticket div:first-child { font-weight: 900; text-transform: uppercase; border-bottom-style: solid; }
+.ticket div:last-child { border: 0; }
+.ticket span:last-child { text-align: right; white-space: nowrap; }
+
+.summary { justify-content: space-between; }
+.sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
+.sum-grid p { margin: 0; font: 700 3.6cqw/1.2 var(--body); text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.sum-grid b { display: block; margin-top: .8cqw; font: 900 8cqw/1 var(--display); letter-spacing: -.02em; text-transform: none; }
+.sum-grid ol { margin: 0; padding-left: 5cqw; font: 700 4.2cqw/1.35 var(--body); }
+.made {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 3cqw; margin: 0; text-align: center;
+  font: 600 3.2cqw/1.3 var(--body); color: #fff; text-shadow: 0 1px 4px #0008; visibility: hidden;
+}
+.made.show { visibility: visible; }
+.made a { color: inherit; }
+
+/* Pantallas bajas o muy estrechas: un poco menos de aire. */
+@container (max-width: 330px) { .card { padding-top: 76px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .tile:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<main class="home">
+  <header class="home-head">
+    <p class="eyebrow">Vuestro 2026</p>
+    <h1>Los del Trastero<span>2026</span></h1>
+    <p class="intro">523 mensajes y 7 personas. Toca una tarjeta para ver su historia: toca a la derecha para avanzar y a la izquierda para volver.</p>
+  </header>
+  <h2>El grupo</h2>
+  <div class="grid solo"><button class="tile t-coral" data-story="grupo" aria-label="Los del Trastero: La historia del grupo"><span class="tile-name">Los del Trastero</span><span class="tile-sub">La historia del grupo</span></button></div>
+  <h2>Cada persona</h2>
+  <div class="grid"><button class="tile t-violet" data-story="txema" aria-label="Txema: El calendario de chistes"><span class="tile-name">Txema</span><span class="tile-sub">El calendario de chistes</span></button><button class="tile t-lime" data-story="nerea" aria-label="Nerea: La que lo tiene todo en un Excel"><span class="tile-name">Nerea</span><span class="tile-sub">La que lo tiene todo en un Excel</span></button><button class="tile t-night" data-story="maite" aria-label="Maite: La madre de Gertrudis"><span class="tile-name">Maite</span><span class="tile-sub">La madre de Gertrudis</span></button><button class="tile t-pink" data-story="iker" aria-label="Iker: El que siempre está saliendo"><span class="tile-name">Iker</span><span class="tile-sub">El que siempre está saliendo</span></button><button class="tile t-forest" data-story="dani" aria-label="Dani: El teórico de las 3 de la mañana"><span class="tile-name">Dani</span><span class="tile-sub">El teórico de las 3 de la mañana</span></button><button class="tile t-sun" data-story="oihane" aria-label="Oihane: La risa del grupo"><span class="tile-name">Oihane</span><span class="tile-sub">La risa del grupo</span></button><button class="tile t-coral" data-story="lucia" aria-label="Lucía: La que ya ha corrido"><span class="tile-name">Lucía</span><span class="tile-sub">La que ya ha corrido</span></button></div>
+  <p class="credit">Hecho con Rebobinado → <a href="https://github.com/TU-USUARIO/rebobinado" target="_blank" rel="noopener">github.com/TU-USUARIO/rebobinado</a></p>
+</main>
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Los del Trastero" tabindex="-1" hidden>
+  <div class="frame">
+    <div class="progress" aria-hidden="true"></div>
+    <p class="player-title"></p>
+    <div class="controls">
+      <button class="pause" type="button" aria-label="Pausar"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button class="close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg></button>
+    </div>
+    <div class="stage"></div>
+    <button class="tap prev" type="button" aria-label="Anterior"></button>
+    <button class="tap next" type="button" aria-label="Siguiente"></button>
+    <p class="made">Hecho con Rebobinado → <a href="https://github.com/TU-USUARIO/rebobinado" target="_blank" rel="noopener">github.com/TU-USUARIO/rebobinado</a></p>
+    <p class="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+  </div>
+</div>
+<template id="story-grupo" data-title="Los del Trastero"><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Los del Trastero"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Los del Trastero</p><p class="mega">20<br>26</p><p class="l">Un año de Excels, masa madre y una barbacoa que tardó nueve meses en llegar (y llovió).</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Este año habéis mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Este año habéis mandado</p><p class="num">523</p><p class="l">mensajes entre 7 personas. Unos 1,5 al día.</p><p class="s">Y aun así nadie consiguió que Iker llegara a tiempo… hasta septiembre.</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="El tema del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">El tema del año</p><p class="h ">La barbacoa eterna</p><p class="l">Propuesta en enero, aplazada en febrero, en mayo y en el Excel. Se hizo el 19 de septiembre. Diluvió. Acabó en un garaje y fue la mejor de la historia.</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="De lo que más se habló"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más se habló</p><p class="h sm">Top temas</p><ol class="rank"><li><b>1</b><span>La barbacoa (y sus aplazamientos)</span></li><li><b>2</b><span>El Excel de Nerea y sus pestañas</span></li><li><b>3</b><span>Gertrudis, la masa madre</span></li><li><b>4</b><span>«Estoy saliendo»</span></li><li><b>5</b><span>Las teorías de Dani a las 3:00</span></li></ol></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="El día que ardió el grupo"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">El día que ardió el grupo</p><p class="h sm">19 de septiembre</p><p class="num">39</p><p class="l">mensajes en un solo día</p><p class="q sm">La barbacoa existió</p><p class="s">Iker llegó en hora, salió el sol, Dani avisó de que algo malo iba a pasar… y diluvió. Plan B: la «garajecoa». Tachado del Excel ✅</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="El día que ardió el grupo"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Otro día movido</p><p class="h sm">12 de abril</p><p class="num">32</p><p class="l">mensajes en un solo día</p><p class="q sm">Lucía y su media maratón</p><p class="s">1:52:40, mejor marca, retransmisión en directo de Dani sin dormir, pancarta «Corre que viene el Excel» y un audio de Txema de 4 minutos y 12 segundos.</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="El día que ardió el grupo"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Otro día movido</p><p class="h sm">14 de noviembre</p><p class="num">19</p><p class="l">mensajes en un solo día</p><p class="q sm">El karaoke del siglo</p><p class="s">Iker fue el primero en llegar (sí, de verdad) y luego cantó «Bailando». Patrimonio de la humanidad.</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="El ritmo del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">El ritmo del año</p><div class="bars " aria-hidden="true"><div><span style="height:80%"></span><em>E</em></div><div><span style="height:61%"></span><em>F</em></div><div><span style="height:44%"></span><em>M</em></div><div><span style="height:83%"></span><em>A</em></div><div><span style="height:62%"></span><em>M</em></div><div><span style="height:56%"></span><em>J</em></div><div><span style="height:32%"></span><em>J</em></div><div><span style="height:55%"></span><em>A</em></div><div><span style="height:100%" class=top></span><em>S</em></div><div><span style="height:79%"></span><em>O</em></div><div><span style="height:69%"></span><em>N</em></div><div><span style="height:15%"></span><em>D</em></div></div><p class="l">Mes más movido: septiembre (71).</p><p class="s">El más tranquilo: diciembre (11).</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Cuándo habláis"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Cuándo habláis</p><p class="k">Hora punta</p><p class="num">11:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:75%"></span><em>0</em></div><div><span style="height:9%"></span><em></em></div><div><span style="height:9%"></span><em></em></div><div><span style="height:13%"></span><em></em></div><div><span style="height:4%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:9%"></span><em>6</em></div><div><span style="height:9%"></span><em></em></div><div><span style="height:21%"></span><em></em></div><div><span style="height:75%"></span><em></em></div><div><span style="height:83%"></span><em></em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:57%"></span><em>12</em></div><div><span style="height:34%"></span><em></em></div><div><span style="height:26%"></span><em></em></div><div><span style="height:51%"></span><em></em></div><div><span style="height:70%"></span><em></em></div><div><span style="height:26%"></span><em></em></div><div><span style="height:36%"></span><em>18</em></div><div><span style="height:87%"></span><em></em></div><div><span style="height:72%"></span><em></em></div><div><span style="height:42%"></span><em></em></div><div><span style="height:49%"></span><em></em></div><div><span style="height:28%"></span><em></em></div></div><p class="l">Lo vuestro son los sábados.</p><p class="s">59 mensajes entre las 0:00 y las 6:00.</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Ticket del año</span><span>2026</span></div><div><span>Mensajes</span><span>523</span></div><div><span>Fotos, vídeos y audios</span><span>17</span></div><div><span>Mensajes con risas</span><span>33</span></div><div><span>Emoji estrella</span><span>🎉 ×37</span></div><div><span>Mensajes borrados</span><span>1</span></div><div><span>Racha de días seguidos</span><span>9 días</span></div><div><span>Silencio más largo</span><span>8 días</span></div></div></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Top escritores"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Quién le da más al pulgar</p><p class="h sm">Top escritores</p><ol class="rank"><li><b>1</b><span>Txema</span><em>84</em></li><li><b>2</b><span>Nerea</span><em>82</em></li><li><b>3</b><span>Maite</span><em>79</em></li><li><b>4</b><span>Iker</span><em>77</em></li><li><b>5</b><span>Dani</span><em>76</em></li></ol></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Frases del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Frases del año</p><p class="q sm">«Tráfico mental»</p><p class="who">— Iker</p><p class="q sm">«Es la barbacoa de Schrödinger: existe y no existe a la vez»</p><p class="who">— Txema</p><p class="q sm">«Las 4 de la mañana es la hora más honesta del día»</p><p class="who">— Dani</p><p class="q sm">«Ah es verdad, estoy aquí»</p><p class="who">— Iker</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Premios del grupo"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Premios del grupo</p><ul class="pts awards"><li><b>Hoja de cálculo humana: Nerea</b>Excel para la barbacoa, la casa rural, la media maratón y las excusas de Iker.</li><li><b>Remontada del año: Iker</b>De «estoy saliendo» a llegar el primero al karaoke. Nadie lo vio venir.</li><li><b>Búho de oro: Dani</b>Sus teorías llegan cuando el resto duerme.</li><li><b>Risa oficial: Oihane</b>32 mensajes de pura carcajada. Sin ella, los chistes de Txema no existirían.</li></ul></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Premios del grupo"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Premios del grupo</p><ul class="pts awards"><li><b>Resurrección del año: Maite</b>Gertrudis murió en agosto y volvió en septiembre. Milagro de nevera.</li><li><b>Madrugadora sin piedad: Lucía</b>Cuando escribís «buenos días», ella ya ha corrido 12 km.</li><li><b>Chiste por mensaje: Txema</b>El que más escribe. Calcula cuántos eran chistes. Mejor no.</li></ul></section><section class="card t-coral summary" role="group" aria-roledescription="slide" aria-label="Resumen"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Resumen</p><div class="sum-grid"><div><p>Top temas</p><ol><li>La barbacoa (y sus aplazamientos)</li><li>El Excel de Nerea y sus pestañas</li><li>Gertrudis, la masa madre</li><li>«Estoy saliendo»</li><li>Las teorías de Dani a las 3:00</li></ol></div><div><p>Mensajes<b>523</b></p><p>Personas<b>7</b></p><p>Día récord<b>39</b></p></div></div><p class="h sm">Gracias, Trasteros</p></section></template><template id="story-txema" data-title="Txema"><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Txema"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Txema</p><p class="l">Este año en el grupo has sido…</p><p class="q">El calendario de chistes</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">84</p><p class="l">mensajes. Puesto 1 de 7.</p><p class="s">Eres el grupo. El grupo eres tú.</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Juegos de palabras, audios de cuatro minutos y chorizos a la plancha. Tiene un chiste para cada mes (y para cada mensaje).</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q">«Tengo uno para cada mes. Es un calendario de adviento pero de chistes»</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">11:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:27%"></span><em>0</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:7%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:7%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:53%"></span><em>12</em></div><div><span style="height:40%"></span><em></em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:40%"></span><em>18</em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:20%"></span><em></em></div><div><span style="height:13%"></span><em></em></div><div><span style="height:20%"></span><em></em></div><div><span style="height:20%"></span><em></em></div></div><p class="l">Perfil de mañana.</p><p class="s">Fuiste el primer mensaje del día 22 veces.</p><p class="s">Y 5 mensajes de madrugada.</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Tu estado con los juegos de palabras"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con los juegos de palabras</p><p class="h sm">Matrimonio feliz (el resto, no tanto)</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Txema</span><span>2026</span></div><div><span>Mensajes</span><span>84</span></div><div><span>Fotos, vídeos y audios</span><span>2</span></div><div><span>Mensajes con risas</span><span>0</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>43,8</span></div><div><span>Emoji favorito</span><span>🎉</span></div></div></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Bautizó la «garajecoa» bajo el diluvio</li><li>Mandó un audio de 4:12 porque «había sentido mucho»</li><li>«Descanse en pan»: le robaron el chiste y aún no lo ha superado</li></ul></section><section class="card t-lime summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Más mensajes del grupo</p><p class="l">84 mensajes. Los chistes cuentan doble (para mal).</p><div class="sum-grid"><div><p>Mensajes<b>84</b></p></div><div><p>Puesto<b>#1</b></p></div></div><p class="h sm">Gracias, Txema</p></section></template><template id="story-nerea" data-title="Nerea"><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Nerea"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Nerea</p><p class="l">Este año en el grupo has sido…</p><p class="q">La que lo tiene todo en un Excel</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">82</p><p class="l">mensajes. Puesto 2 de 7.</p><p class="s">El 15,7 % de todo lo que se dijo.</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Fechas, encuestas, listas de la compra y pestañas de colores. Si no está en el Excel, no existe.</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q xl">«Verde significa CONFIRMADO»</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">19:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:55%"></span><em>0</em></div><div><span style="height:9%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:45%"></span><em></em></div><div><span style="height:82%"></span><em></em></div><div><span style="height:45%"></span><em></em></div><div><span style="height:45%"></span><em>12</em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:18%"></span><em></em></div><div><span style="height:45%"></span><em></em></div><div><span style="height:82%"></span><em></em></div><div><span style="height:9%"></span><em></em></div><div><span style="height:45%"></span><em>18</em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:73%"></span><em></em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:27%"></span><em></em></div><div><span style="height:9%"></span><em></em></div></div><p class="l">Perfil de tarde.</p><p class="s">Fuiste el primer mensaje del día 30 veces.</p><p class="s">Y 7 mensajes de madrugada.</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Tu estado con el Excel"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con el Excel</p><p class="h sm">Relación seria (con código de colores)</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Nerea</span><span>2026</span></div><div><span>Mensajes</span><span>82</span></div><div><span>Fotos, vídeos y audios</span><span>0</span></div><div><span>Mensajes con risas</span><span>0</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>37,9</span></div><div><span>Emoji favorito</span><span>🎈</span></div></div></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Creó la pestaña «Excusas de Iker» y la rellenó ella</li><li>Hizo un Excel de tiempos de paso para una carrera que no era suya</li><li>Por fin tachó la barbacoa: ✅</li></ul></section><section class="card t-night summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Directora general del Trastero</p><p class="l">Sin ella seguiríamos aplazando la barbacoa a 2031.</p><div class="sum-grid"><div><p>Mensajes<b>82</b></p></div><div><p>Puesto<b>#2</b></p></div></div><p class="h sm">Gracias, Nerea</p></section></template><template id="story-maite" data-title="Maite"><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Maite"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Maite</p><p class="l">Este año en el grupo has sido…</p><p class="q">La madre de Gertrudis</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">79</p><p class="l">mensajes. Puesto 3 de 7.</p><p class="s">El 15,1 % de todo lo que se dijo.</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Masa madre, hogazas, esquejes y potus felices. Y la fotógrafa oficial de cada momento.</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q">«No es un bote de harina, es un ser vivo y tiene más carácter que vosotros»</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">11:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:56%"></span><em>0</em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:89%"></span><em></em></div><div><span style="height:89%"></span><em></em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:44%"></span><em>12</em></div><div><span style="height:22%"></span><em></em></div><div><span style="height:22%"></span><em></em></div><div><span style="height:78%"></span><em></em></div><div><span style="height:67%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:22%"></span><em>18</em></div><div><span style="height:78%"></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:33%"></span><em></em></div></div><p class="l">Perfil de mañana.</p><p class="s">Fuiste el primer mensaje del día 21 veces.</p><p class="s">Y 7 mensajes de madrugada.</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Tu estado con Gertrudis"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con Gertrudis</p><p class="h xs">Amor eterno (con una muerte y una resurrección)</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Maite</span><span>2026</span></div><div><span>Mensajes</span><span>79</span></div><div><span>Fotos, vídeos y audios</span><span>7</span></div><div><span>Mensajes con risas</span><span>1</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>28,1</span></div><div><span>Emoji favorito</span><span>🎉</span></div></div></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Gertrudis murió en la ola de calor y volvió en septiembre</li><li>Ofreció su garaje cuando la barbacoa se convirtió en cocido</li><li>Llevó a Gertrudis II a la casa rural en un táper con mantita</li></ul></section><section class="card t-pink summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h xs">Corresponsal gráfica</p><p class="l">Pancarta, diluvio, karaoke: si pasó, Maite tiene la foto.</p><div class="sum-grid"><div><p>Mensajes<b>79</b></p></div><div><p>Puesto<b>#3</b></p></div></div><p class="h sm">Gracias, Maite</p></section></template><template id="story-iker" data-title="Iker"><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Iker"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Iker</p><p class="l">Este año en el grupo has sido…</p><p class="q">El que siempre está saliendo</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">77</p><p class="l">mensajes. Puesto 4 de 7.</p><p class="s">El 14,7 % de todo lo que se dijo.</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Estar saliendo, estar aparcando, haber tráfico y, desde septiembre, llegar el primero.</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q xl">«Estoy saliendo»</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">10:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:80%"></span><em>0</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:40%"></span><em></em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:50%"></span><em></em></div><div><span style="height:50%"></span><em>12</em></div><div><span style="height:10%"></span><em></em></div><div><span style="height:30%"></span><em></em></div><div><span style="height:40%"></span><em></em></div><div><span style="height:80%"></span><em></em></div><div><span style="height:10%"></span><em></em></div><div><span style="height:2%"></span><em>18</em></div><div><span style="height:90%"></span><em></em></div><div><span style="height:80%"></span><em></em></div><div><span style="height:30%"></span><em></em></div><div><span style="height:60%"></span><em></em></div><div><span style="height:20%"></span><em></em></div></div><p class="l">Perfil de mañana.</p><p class="s">Fuiste el primer mensaje del día 23 veces.</p><p class="s">Y 8 mensajes de madrugada.</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Tu estado con la puntualidad"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con la puntualidad</p><p class="h sm">Reconciliación inesperada</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Iker</span><span>2026</span></div><div><span>Mensajes</span><span>77</span></div><div><span>Fotos, vídeos y audios</span><span>0</span></div><div><span>Mensajes con risas</span><span>0</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>22,6</span></div><div><span>Emoji favorito</span><span>🎉</span></div></div></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Tardó 2 horas y 53 minutos en recorrer 400 metros</li><li>Llegó a la meta de la media maratón cuando Lucía ya estaba duchada</li><li>Llegó el primero al karaoke. Dani cree que es una simulación</li></ul></section><section class="card t-forest summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Hombre nuevo</p><p class="l">Dijo que lo era y, contra todo pronóstico, era verdad.</p><div class="sum-grid"><div><p>Mensajes<b>77</b></p></div><div><p>Puesto<b>#4</b></p></div></div><p class="h sm">Gracias, Iker</p></section></template><template id="story-dani" data-title="Dani"><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Dani"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Dani</p><p class="l">Este año en el grupo has sido…</p><p class="q">El teórico de las 3 de la mañana</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">76</p><p class="l">mensajes. Puesto 5 de 7.</p><p class="s">El 14,5 % de todo lo que se dijo.</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Teorías: palomas espía, calcetines que se mudan, Excels con conciencia y casas rurales con fantasmas de 1987.</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q">«Dormir es para gente sin teorías»</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">0:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:100%" class=top></span><em>0</em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:67%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:89%"></span><em></em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:89%"></span><em></em></div><div><span style="height:22%"></span><em>12</em></div><div><span style="height:22%"></span><em></em></div><div><span style="height:22%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:22%"></span><em>18</em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:22%"></span><em></em></div></div><p class="l">Perfil nocturno.</p><p class="s">Fuiste el primer mensaje del día 15 veces.</p><p class="s">Y 23 mensajes de madrugada.</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Tu estado con el sueño"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con el sueño</p><p class="h ">Lo dejamos hace tiempo</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Dani</span><span>2026</span></div><div><span>Mensajes</span><span>76</span></div><div><span>Fotos, vídeos y audios</span><span>0</span></div><div><span>Mensajes con risas</span><span>0</span></div><div><span>Mensajes borrados</span><span>1</span></div><div><span>Caracteres por mensaje</span><span>41,5</span></div><div><span>Emoji favorito</span><span>🎈</span></div></div></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Predijo que la barbacoa no se haría. Luego, que llovería. Acertó las dos</li><li>Retransmitió la media maratón sin haberse acostado</li><li>Quedó último en el juego por acusar a todos de fantasmas</li></ul></section><section class="card t-sun summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Búho del año</p><p class="l">Su hora punta es la medianoche. La de su teoría favorita, las 3:12.</p><div class="sum-grid"><div><p>Mensajes<b>76</b></p></div><div><p>Puesto<b>#5</b></p></div></div><p class="h sm">Gracias, Dani</p></section></template><template id="story-oihane" data-title="Oihane"><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Oihane"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Oihane</p><p class="l">Este año en el grupo has sido…</p><p class="q">La risa del grupo</p></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">68</p><p class="l">mensajes. Puesto 6 de 7.</p><p class="s">El 13,0 % de todo lo que se dijo.</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">JAJAJAJA, memes, stickers y ganar al juego de mesa sin despeinarse.</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q xl">«noooo el excel no»</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">19:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:56%"></span><em>0</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em>6</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:11%"></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:33%"></span><em>12</em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:44%"></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:22%"></span><em></em></div><div><span style="height:22%"></span><em>18</em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:56%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:89%"></span><em></em></div><div><span style="height:44%"></span><em></em></div></div><p class="l">Perfil de tarde.</p><p class="s">Fuiste el primer mensaje del día 33 veces.</p><p class="s">Y 5 mensajes de madrugada.</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Tu estado con las mayúsculas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con las mayúsculas</p><p class="h sm">Inseparables (JAJAJAJA)</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Oihane</span><span>2026</span></div><div><span>Mensajes</span><span>68</span></div><div><span>Fotos, vídeos y audios</span><span>7</span></div><div><span>Mensajes con risas</span><span>32</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>11,8</span></div><div><span>Emoji favorito</span><span>😂</span></div></div></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>El mensaje más corto del grupo, la carcajada más larga</li><li>Invicta en el juego de mesa de 1987 😎</li><li>Dúo legendario con Lucía en el karaoke</li></ul></section><section class="card t-coral summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Público ideal</p><p class="l">Sin ella, Txema ya habría dejado los chistes.</p><div class="sum-grid"><div><p>Mensajes<b>68</b></p></div><div><p>Puesto<b>#6</b></p></div></div><p class="h sm">Gracias, Oihane</p></section></template><template id="story-lucia" data-title="Lucía"><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Lucía"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu 2026</p><p class="h xl">Lucía</p><p class="l">Este año en el grupo has sido…</p><p class="q">La que ya ha corrido</p></section><section class="card t-violet " role="group" aria-roledescription="slide" aria-label="Has mandado"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Has mandado</p><p class="num">57</p><p class="l">mensajes. Puesto 7 de 7.</p><p class="s">El 10,9 % de todo lo que se dijo.</p></section><section class="card t-lime " role="group" aria-roledescription="slide" aria-label="De lo que más hablas"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">De lo que más hablas</p><p class="q">Kilómetros antes del trabajo, agujetas de otro nivel, zapatillas con 800 km y amaneceres desde el puente.</p></section><section class="card t-night " role="group" aria-roledescription="slide" aria-label="Tu frase del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu frase del año</p><p class="q">«Nerea te quiero pero no voy a mirar un Excel corriendo»</p></section><section class="card t-pink " role="group" aria-roledescription="slide" aria-label="Tu hora punta"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu hora punta</p><p class="num">8:00</p><div class="bars hours" aria-hidden="true"><div><span style="height:50%"></span><em>0</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:17%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:67%"></span><em>6</em></div><div><span style="height:83%"></span><em></em></div><div><span style="height:100%" class=top></span><em></em></div><div><span style="height:100%"></span><em></em></div><div><span style="height:100%"></span><em></em></div><div><span style="height:100%"></span><em></em></div><div><span style="height:50%"></span><em>12</em></div><div><span style="height:2%"></span><em></em></div><div><span style="height:17%"></span><em></em></div><div><span style="height:17%"></span><em></em></div><div><span style="height:17%"></span><em></em></div><div><span style="height:17%"></span><em></em></div><div><span style="height:33%"></span><em>18</em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:67%"></span><em></em></div><div><span style="height:50%"></span><em></em></div><div><span style="height:33%"></span><em></em></div><div><span style="height:2%"></span><em></em></div></div><p class="l">Perfil de mañana.</p><p class="s">Fuiste el primer mensaje del día 19 veces.</p><p class="s">Y 4 mensajes de madrugada.</p></section><section class="card t-forest " role="group" aria-roledescription="slide" aria-label="Tu estado con las 7 de la mañana"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu estado con las 7 de la mañana</p><p class="h ">Cita diaria</p></section><section class="card t-sun " role="group" aria-roledescription="slide" aria-label="Ticket del año"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><div class="ticket"><div><span>Lucía</span><span>2026</span></div><div><span>Mensajes</span><span>57</span></div><div><span>Fotos, vídeos y audios</span><span>1</span></div><div><span>Mensajes con risas</span><span>0</span></div><div><span>Mensajes borrados</span><span>0</span></div><div><span>Caracteres por mensaje</span><span>32,4</span></div><div><span>Emoji favorito</span><span>🎉</span></div></div></section><section class="card t-coral " role="group" aria-roledescription="slide" aria-label="Lo que más brilla"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Lo que más brilla</p><ul class="pts"><li>Media maratón en 1:52:40: mejor marca</li><li>Convocó a correr el 1 de enero a las 7:00. Nadie fue</li><li>Le dolía más la garganta tras el karaoke que el km 20</li></ul></section><section class="card t-violet summary" role="group" aria-roledescription="slide" aria-label="Tu premio"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i><p class="k">Tu premio</p><p class="h sm">Medalla de oro del Trastero</p><p class="l">La única del grupo que ha corrido 21 km y llegado antes que Iker.</p><div class="sum-grid"><div><p>Mensajes<b>57</b></p></div><div><p>Puesto<b>#7</b></p></div></div><p class="h sm">Gracias, Lucía</p></section></template>
+<script type="application/json" id="rb-labels">{"card": "Tarjeta {n} de {total}", "pause": "Pausar", "play": "Reanudar"}</script>
+<script>/* Rebobinado — reproductor de historias. Sin dependencias.
+ * Toca a la derecha para avanzar, a la izquierda para volver; mantén pulsado para pausar.
+ * Teclado: ← → para moverse, espacio para pausar, Esc para cerrar.
+ * Cada historia tiene su enlace: página.html#id-de-la-historia
+ */
+(function () {
+  "use strict";
+  var DURATION = 7000;
+  var HOLD_MS = 220;
+  var player = document.getElementById("player");
+  var stage = player.querySelector(".stage");
+  var progress = player.querySelector(".progress");
+  var title = player.querySelector(".player-title");
+  var made = player.querySelector(".made");
+  var pauseBtn = player.querySelector(".pause");
+  var live = player.querySelector(".live");
+  var labels = JSON.parse(document.getElementById("rb-labels").textContent);
+
+  var cards = [], index = 0, current = null, opener = null;
+  var elapsed = 0, startedAt = 0, frame = 0, paused = false, held = false;
+
+  function template(id) {
+    return id ? document.getElementById("story-" + id) : null;
+  }
+
+  function open(id, fromHash) {
+    var tpl = template(id);
+    if (!tpl) return false;
+    if (!current) opener = document.activeElement;
+    current = id;
+    stage.replaceChildren(tpl.content.cloneNode(true));
+    cards = Array.prototype.slice.call(stage.querySelectorAll(".card"));
+    progress.replaceChildren.apply(progress, cards.map(function () {
+      var s = document.createElement("span");
+      s.appendChild(document.createElement("i"));
+      return s;
+    }));
+    title.textContent = tpl.getAttribute("data-title") || "";
+    player.hidden = false;
+    document.body.classList.add("playing");
+    if (!fromHash && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    setPaused(false);
+    show(0);
+    player.focus({ preventScroll: true });
+    return true;
+  }
+
+  function close(fromHash) {
+    stop();
+    player.hidden = true;
+    stage.replaceChildren();
+    document.body.classList.remove("playing");
+    current = null;
+    if (!fromHash && location.hash) history.pushState(null, "", location.pathname + location.search);
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
+  }
+
+  function show(i) {
+    index = Math.max(0, Math.min(i, cards.length - 1));
+    cards.forEach(function (c, k) {
+      c.classList.toggle("on", k === index);
+      c.setAttribute("aria-hidden", k === index ? "false" : "true");
+    });
+    Array.prototype.forEach.call(progress.children, function (bar, k) {
+      bar.className = k < index ? "done" : "";
+      bar.firstChild.style.transform = k < index ? "scaleX(1)" : "scaleX(0)";
+    });
+    made.classList.toggle("show", index === cards.length - 1);
+    live.textContent = labels.card.replace("{n}", index + 1).replace("{total}", cards.length) +
+      ". " + (cards[index].getAttribute("aria-label") || "");
+    elapsed = 0;
+    start();
+  }
+
+  function start() {
+    stop();
+    if (paused || held) return;
+    startedAt = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    if (startedAt) elapsed += performance.now() - startedAt;
+    frame = 0;
+    startedAt = 0;
+  }
+
+  function tick(now) {
+    var p = (elapsed + now - startedAt) / DURATION;
+    var bar = progress.children[index];
+    if (bar) bar.firstChild.style.transform = "scaleX(" + Math.min(p, 1) + ")";
+    if (p >= 1) { elapsed = 0; startedAt = 0; next(); return; }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function next() {
+    if (index < cards.length - 1) show(index + 1);
+    else close(false);
+  }
+
+  function prev() {
+    show(index - 1);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    pauseBtn.classList.toggle("paused", paused);
+    pauseBtn.setAttribute("aria-label", paused ? labels.play : labels.pause);
+    if (paused) stop(); else if (current) start();
+  }
+
+  // Tocar = avanzar/volver. Mantener pulsado = pausa mientras se mantiene.
+  function bindTap(el, action) {
+    var timer = 0, wasHold = false;
+    el.addEventListener("pointerdown", function () {
+      wasHold = false;
+      timer = setTimeout(function () { wasHold = true; held = true; stop(); }, HOLD_MS);
+    });
+    function release() {
+      clearTimeout(timer);
+      if (held) { held = false; start(); }
+    }
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    el.addEventListener("pointerleave", release);
+    el.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (wasHold) { wasHold = false; return; }
+      action();
+    });
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  bindTap(player.querySelector(".tap.next"), next);
+  bindTap(player.querySelector(".tap.prev"), prev);
+  pauseBtn.addEventListener("click", function () { setPaused(!paused); });
+  player.querySelector(".close").addEventListener("click", function () { close(false); });
+
+  player.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.key === "Escape") { e.preventDefault(); close(false); }
+    else if (e.key === " " && e.target === player) { e.preventDefault(); setPaused(!paused); }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!current) return;
+    if (document.hidden) stop(); else start();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-story]"), function (tile) {
+    tile.addEventListener("click", function () { open(tile.getAttribute("data-story"), false); });
+  });
+
+  function route() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (id && template(id)) { if (id !== current) open(id, true); }
+    else if (current) close(true);
+  }
+  window.addEventListener("popstate", route);
+  window.addEventListener("hashchange", route);
+  route();
+
+  // Gancho para pruebas automáticas.
+  window.rebobinado = { open: open, close: close, next: next, prev: prev,
+    pause: function () { setPaused(true); }, show: show,
+    state: function () { return { story: current, card: index, cards: cards.length, paused: paused }; } };
+})();
+</script>
+</body>
+</html>
