@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -30,7 +29,7 @@ from rebo import humor as humor_mod  # noqa: E402
 from rebo.parser import parse_file  # noqa: E402
 from rebo.render import DEFAULT_CREDIT_URL, build_html  # noqa: E402
 from rebo.sample import build_sample  # noqa: E402
-from rebo.stats import compute, default_year, summary_text  # noqa: E402
+from rebo.stats import compute, default_year, summary_text, write_json  # noqa: E402
 
 
 def _merge_arg(values: list[str] | None) -> dict[str, str]:
@@ -58,10 +57,7 @@ def _out(args) -> Path:
 
 
 def _write_json(path: Path, data) -> None:
-    text = json.dumps(data, ensure_ascii=False, indent=1)
-    # Listas sin objetos dentro, en una sola línea: el fichero ocupa mucho menos (y el agente lo lee).
-    text = re.sub(r"\[\s*([^\[\]{}]*?)\s*\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "]", text)
-    path.write_text(text + "\n", encoding="utf-8")
+    write_json(path, data)
 
 
 def cmd_stats(args, quiet=False):

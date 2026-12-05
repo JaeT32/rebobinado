@@ -263,6 +263,15 @@ def records(stats: dict) -> list[dict]:
     return out
 
 
+def write_json(path, data) -> None:
+    """JSON legible pero compacto: las listas sin objetos dentro van en una sola línea."""
+    import json
+    from pathlib import Path
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    text = re.sub(r"\[\s*([^\[\]{}]*?)\s*\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "]", text)
+    Path(path).write_text(text + "\n", encoding="utf-8")
+
+
 def summary_text(stats: dict) -> str:
     """Resumen corto para mostrar en la terminal."""
     lines = [
