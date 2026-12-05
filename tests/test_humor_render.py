@@ -118,6 +118,12 @@ class Render(Base):
         self.assertIn('id="story-group"', page)
         self.assertIn("Made with Rebobinado", page)
 
+    def test_without_humor_uses_chat_language(self):
+        stats = dict(self.stats, lang="en")
+        page = build_html(stats, None)
+        self.assertIn('<html lang="en">', page)
+        self.assertIn("Made with Rebobinado", page)
+
     def test_slugs(self):
         self.assertEqual(slugify("María José"), "maria-jose")
         self.assertEqual(slugify("Íñigo"), "inigo")

@@ -2,6 +2,7 @@
  "schema": "rebobinado-stats/1",
  "year": 2026,
  "chat_name": "chat-ejemplo",
+ "lang": "es",
  "date_order": "dmy",
  "first": "2026-01-01T00:00",
  "last": "2026-12-04T15:30",

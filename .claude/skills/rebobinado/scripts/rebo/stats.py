@@ -42,6 +42,20 @@ alguien quiere quieres visto casi dejo deje llevo pasa paso hora horas cosa cosa
 """.split())
 
 WEEKDAYS = 7
+LANG_HINTS = {
+    "es": set("que de la el y no en los es lo pero por un una se me te ya si mas muy esta".split()),
+    "en": set("the and you to is it of that in i was for on are this but have just with".split()),
+}
+
+
+def guess_lang(texts) -> str:
+    """«es» o «en» según las palabras más comunes (por defecto, es)."""
+    counts = {k: 0 for k in LANG_HINTS}
+    for t in texts:
+        for w in re.findall(r"[a-zñ]+", normalize(t)):
+            for k, hints in LANG_HINTS.items():
+                counts[k] += w in hints
+    return "en" if counts["en"] > counts["es"] else "es"
 
 
 def _laughs(text: str) -> bool:
@@ -208,6 +222,7 @@ def compute(chat: Chat, year: int | None = None, top_n_days: int = 8) -> dict:
         "schema": SCHEMA,
         "year": year,
         "chat_name": chat.name,
+        "lang": guess_lang(m.text for m in msgs if m.kind == "text"),
         "date_order": chat.date_order,
         "first": msgs[0].dt.isoformat(timespec="minutes"),
         "last": msgs[-1].dt.isoformat(timespec="minutes"),

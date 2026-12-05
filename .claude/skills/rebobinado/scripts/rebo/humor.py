@@ -222,8 +222,9 @@ def auto_group(stats: dict, lang: str = "es") -> dict:
 
 def merge_defaults(humor: dict | None, stats: dict) -> dict:
     """Devuelve un humor completo: lo escrito por el agente + respaldo automático."""
-    humor = dict(humor or {"version": VERSION, "lang": "es"})
-    lang = humor.get("lang", "es")
+    humor = dict(humor or {"version": VERSION, "lang": stats.get("lang", "es")})
+    lang = humor.get("lang") or stats.get("lang", "es")
+    humor["lang"] = lang
     humor["group"] = {**auto_group(stats, lang), **(humor.get("group") or {})}
     by_author = {p["author"]: p for p in humor.get("people", [])}
     people = []

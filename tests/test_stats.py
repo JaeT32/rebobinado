@@ -59,6 +59,14 @@ class FixtureStats(unittest.TestCase):
         self.assertEqual(default_year(parse_file(FIXTURES / "android_es.txt")), 2026)
 
 
+class Language(unittest.TestCase):
+    def test_guess(self):
+        self.assertEqual(compute(parse_file(FIXTURES / "android_es.txt"))["lang"], "es")
+        chat = parse_text("1/3/26, 10:00 - A: see you at the bar, I was just leaving\n"
+                          "1/3/26, 10:01 - B: this is the best plan and you know it\n")
+        self.assertEqual(compute(chat)["lang"], "en")
+
+
 class Streaks(unittest.TestCase):
     def test_streak_and_silence(self):
         chat = parse_text("1/3/26, 10:00 - A: a\n2/3/26, 10:00 - A: b\n3/3/26, 10:00 - B: c\n"
