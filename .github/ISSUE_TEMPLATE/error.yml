@@ -1,0 +1,48 @@
+name: Algo no funciona
+description: Un chat que no se lee bien, una página que se ve mal, un agente que falla…
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No pegues mensajes reales de tu chat** (ni nombres ni teléfonos). Si hace falta un
+        ejemplo, inventa dos o tres líneas con el mismo formato.
+        *Please don't paste real chat messages: make up a few lines with the same format.*
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa
+      description: Qué hiciste, qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Cómo lo usas
+      options:
+        - Lanzador ./rebobinado
+        - Skill de Claude Code
+        - scripts/rebobinado.py a mano
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agente y versión
+      placeholder: "claude 2.1.0, codex 0.60, agy 1.5.25…"
+  - type: input
+    id: export
+    attributes:
+      label: Exportación
+      placeholder: "Android en español, iPhone en inglés con 12 h…"
+  - type: textarea
+    id: sample
+    attributes:
+      label: Líneas de ejemplo (inventadas) o registro
+      description: Por ejemplo, las últimas líneas de agente.log sin datos personales.
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Sistema y Python
+      placeholder: "Ubuntu 24.04, Python 3.12"
