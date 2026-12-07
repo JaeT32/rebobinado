@@ -8,7 +8,7 @@ sus números, su personaje, su frase del año y sus premios.
 Las estadísticas se calculan en tu ordenador. Para el humor, un agente de IA de terminal
 (Claude Code, Codex, OpenCode…) lee **solo una muestra limitada** de mensajes.
 
-[English version](README.en.md) · [Demo con un chat inventado](https://TU-USUARIO.github.io/rebobinado/)
+[English version](README.en.md) · [Demo con un chat inventado](https://jaet32.github.io/rebobinado/)
 
 <p align="center">
   <img src="docs/img/demo.gif" alt="Animación de la demo: portada con una tarjeta por persona e historias del grupo" width="300">
@@ -38,7 +38,7 @@ Hay dos formas. Las dos hacen lo mismo y comparten las instrucciones para el age
 Necesitas Python 3.9 o superior y al menos un agente de terminal instalado.
 
 ```bash
-git clone https://github.com/TU-USUARIO/rebobinado.git
+git clone https://github.com/jaet32/rebobinado.git
 cd rebobinado
 ./rebobinado ~/Descargas/"Chat de WhatsApp con Los del pueblo.zip"
 ```

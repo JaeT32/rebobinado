@@ -8,7 +8,7 @@ numbers, their character, their quote of the year and their awards.
 Statistics are computed on your computer. For the humour, a terminal AI agent (Claude
 Code, Codex, OpenCode…) reads **only a limited sample** of messages.
 
-[Versión en español](README.md) · [Demo with a made-up chat](https://TU-USUARIO.github.io/rebobinado/)
+[Versión en español](README.md) · [Demo with a made-up chat](https://jaet32.github.io/rebobinado/)
 
 <p align="center">
   <img src="docs/img/demo.gif" alt="Demo animation: home page with one card per person, and the group's stories" width="300">
@@ -42,7 +42,7 @@ writes in the chat's language).
 You need Python 3.9+ and at least one terminal agent installed.
 
 ```bash
-git clone https://github.com/TU-USUARIO/rebobinado.git
+git clone https://github.com/jaet32/rebobinado.git
 cd rebobinado
 ./rebobinado ~/Downloads/"WhatsApp Chat with The Crew.zip"
 ```

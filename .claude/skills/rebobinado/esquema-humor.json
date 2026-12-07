@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/TU-USUARIO/rebobinado/esquema-humor.json",
+  "$id": "https://raw.githubusercontent.com/jaet32/rebobinado/main/.claude/skills/rebobinado/esquema-humor.json",
   "title": "Rebobinado: humor.json",
   "description": "Textos con humor que escribe el agente. Las longitudes máximas son recomendaciones: el validador avisa pero no falla.",
   "type": "object",

@@ -9,7 +9,7 @@ from pathlib import Path
 from .humor import merge_defaults, slugify
 
 ASSETS = Path(__file__).resolve().parent / "assets"
-DEFAULT_CREDIT_URL = "https://github.com/TU-USUARIO/rebobinado"  # TODO: poner la URL real del repositorio
+DEFAULT_CREDIT_URL = "https://github.com/jaet32/rebobinado"
 THEMES = ["coral", "violet", "lime", "night", "pink", "forest", "sun"]
 E = html.escape
 
