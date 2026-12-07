@@ -26,8 +26,13 @@ const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(process.env.CHROME || "google-chrome", [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars",
-  "--disable-extensions", "--allow-file-access-from-files", "about:blank",
-], { stdio: "ignore" });
+  "--disable-extensions", "--allow-file-access-from-files",
+  // En CI (contenedores y Ubuntu ≥ 24.04 con AppArmor) el sandbox de Chrome no puede arrancar.
+  ...(process.env.CI ? ["--no-sandbox"] : []),
+  "about:blank",
+], { stdio: ["ignore", "ignore", "pipe"] });
+let chromeErr = "";
+chrome.stderr.on("data", (d) => { chromeErr = (chromeErr + d).slice(-2000); });
 
 // ¿Algún elemento de la tarjeta activa se sale de ella? (los adornos no cuentan)
 const FIT = `(() => { const c = document.querySelector('.card.on'); const r = c.getBoundingClientRect();
@@ -39,14 +44,14 @@ const ok = (cond, msg) => { console.log(`${cond ? "✓" : "✗"} ${msg}`); if (!
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function cdpConnect() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
       if (r.ok) return (await r.json()).webSocketDebuggerUrl;
     } catch { /* aún arrancando */ }
     await sleep(150);
   }
-  throw new Error("Chrome no arranca (¿está instalado? usa CHROME=/ruta/al/binario)");
+  throw new Error("Chrome no arranca (¿está instalado? usa CHROME=/ruta/al/binario)\n" + chromeErr);
 }
 
 let ws, seq = 0;
