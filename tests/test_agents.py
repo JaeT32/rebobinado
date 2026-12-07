@@ -40,6 +40,16 @@ open("prompt-recibido.txt", "w").write(prompt)
 out = sys.argv[sys.argv.index("-o") + 1]
 open(out, "w").write("Aquí lo tienes:\\n```json\\n" + open({str(EXAMPLE_HUMOR)!r}).read() + "\\n```\\n")
 """
+# Agente falso como agy: prompt como último argumento (tras -p), respuesta por stdout y
+# comprueba que no recibe nada por stdin.
+STDOUT_ANSWER = f"""
+import sys
+assert sys.argv[-2] == "-p", sys.argv
+assert sys.stdin.read() == ""
+open("prompt-recibido.txt", "w").write(sys.argv[-1])
+sys.stderr.write("aviso de la CLI\\n")
+print("Hecho:\\n" + open({str(EXAMPLE_HUMOR)!r}).read())
+"""
 # Agente falso que primero escribe un humor con un error y, al pedirle la corrección, lo arregla.
 FIXES_ON_RETRY = f"""
 import json, os, sys
@@ -71,9 +81,9 @@ class Detection(unittest.TestCase):
     def test_only_installed_agents_are_offered(self):
         with TemporaryDirectory() as d:
             fake_bin(Path(d), "claude")
-            fake_bin(Path(d), "gemini")
+            fake_bin(Path(d), "agy")
             found = [a.id for a, _ in detect(path=d)]
-        self.assertEqual(found, ["claude", "gemini"])
+        self.assertEqual(found, ["claude", "agy"])
 
     def test_empty_path(self):
         with TemporaryDirectory() as d:
@@ -84,13 +94,16 @@ class Detection(unittest.TestCase):
             (Path(d) / "codex").write_text("no soy ejecutable")
             self.assertEqual(detect(path=d), [])
 
-    def test_cursor_binary_name(self):
+    def test_only_tested_agents_are_shipped(self):
+        self.assertEqual([a.id for a in AGENTS], ["claude", "codex", "opencode", "agy"])
+        self.assertTrue(all(a.tested for a in AGENTS))
         with TemporaryDirectory() as d:
-            fake_bin(Path(d), "cursor-agent")
-            (agent, where), = detect(path=d)
-        self.assertEqual(agent.id, "cursor")
-        self.assertTrue(where.endswith("cursor-agent"))
-        self.assertIs(by_id("cursor-agent"), agent)
+            for name in ("gemini", "cursor-agent"):
+                fake_bin(Path(d), name)
+            self.assertEqual(detect(path=d), [])
+
+    def test_agy_alias(self):
+        self.assertIs(by_id("antigravity"), by_id("agy"))
 
     def test_several_folders_in_path(self):
         with TemporaryDirectory() as a, TemporaryDirectory() as b:
@@ -120,11 +133,15 @@ class Commands(unittest.TestCase):
         self.assertEqual(c[-1], "-")  # el prompt va por stdin
         self.assertTrue(by_id("codex").inline)
 
-    def test_gemini_auto_edit_only(self):
-        c = self.cmd("gemini")
-        self.assertEqual(c[c.index("--approval-mode") + 1], "auto_edit")
-        self.assertNotIn("--yolo", c)
-        self.assertEqual(c[-1], "PROMPT")
+    def test_agy_denies_tools_and_prompt_last(self):
+        a = by_id("agy")
+        c = self.cmd("agy")
+        self.assertEqual(c[-2:], ["-p", "PROMPT"])  # -p tiene que ir al final
+        self.assertNotIn("--dangerously-skip-permissions", c)
+        deny = json.loads(c[c.index("--settings") + 1])["permissions"]["deny"]
+        for rule in ("command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "mcp(*)"):
+            self.assertIn(rule, deny)
+        self.assertTrue(a.inline and a.answer_on_stdout and not a.stdin_prompt)
 
     def test_opencode_run_with_permissions(self):
         a = by_id("opencode")
@@ -134,13 +151,9 @@ class Commands(unittest.TestCase):
         self.assertEqual(perms["bash"], "deny")
         self.assertEqual(perms["webfetch"], "deny")
 
-    def test_cursor_is_marked_untested(self):
-        self.assertFalse(by_id("cursor").tested)
-        self.assertEqual(self.cmd("cursor")[:2], ["cursor-agent", "-p"])
-
     def test_every_agent_gets_the_prompt(self):
         for a in AGENTS:
-            if not a.inline:  # los «inline» lo reciben por stdin
+            if not (a.inline and a.stdin_prompt):  # esos lo reciben por stdin
                 self.assertIn("PROMPT", a.command("PROMPT", "/x"), a.id)
 
 
@@ -176,11 +189,11 @@ class Launcher(unittest.TestCase):
 
     def test_agent_not_installed(self):
         with TemporaryDirectory() as d:
-            fake_bin(Path(d), "gemini")
+            fake_bin(Path(d), "agy")
             code, out = run_main([str(EXAMPLE_CHAT), "--agent", "claude", "--out", str(Path(d) / "o")], d)
         self.assertNotEqual(code, 0)
         self.assertIn("no está instalado", out)
-        self.assertIn("gemini", out)
+        self.assertIn("agy", out)
 
     def test_needs_confirmation(self):
         with TemporaryDirectory() as d:
@@ -249,6 +262,30 @@ class Launcher(unittest.TestCase):
             humor = json.loads((o / "humor.json").read_text())  # JSON sacado de la respuesta con ```
             self.assertEqual(humor["group"]["title"], "Los del Trastero")
             self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text())
+
+    def test_stdout_agent_gets_prompt_as_argument(self):
+        with TemporaryDirectory() as d:
+            fake_bin(Path(d), "agy", STDOUT_ANSWER)
+            o = Path(d) / "o"
+            code, out = run_main([str(EXAMPLE_CHAT), "--agent", "agy", "--yes", "--out", str(o), "--no-open"], d)
+            self.assertEqual(code, 0, out)
+            prompt = (o / "prompt-recibido.txt").read_text()
+            self.assertIn("# muestra.txt", prompt)
+            self.assertIn("No uses la red", prompt)
+            self.assertLess(len(prompt.encode()), launcher.ARG_LIMIT)
+            self.assertIn("aviso de la CLI", (o / "agente.log").read_text())  # stderr, al registro
+            self.assertEqual(json.loads((o / "humor.json").read_text())["group"]["title"], "Los del Trastero")
+            self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text())
+
+    def test_argument_prompt_is_trimmed_to_fit(self):
+        with TemporaryDirectory() as d:
+            fake_bin(Path(d), "agy", STDOUT_ANSWER)
+            o = Path(d) / "o"
+            with mock.patch.object(launcher, "ARG_LIMIT", 30_000), \
+                 mock.patch.object(launcher.fit_sample, "__defaults__", (30_000,)):
+                code, out = run_main([str(EXAMPLE_CHAT), "--agent", "agy", "--yes", "--out", str(o), "--no-open"], d)
+            self.assertEqual(code, 0, out)
+            self.assertLessEqual(len((o / "prompt-recibido.txt").read_text().encode()), 30_000)
 
     def test_retry_when_humor_has_errors(self):
         with TemporaryDirectory() as d:

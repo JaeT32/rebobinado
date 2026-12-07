@@ -38,7 +38,7 @@ Guárdalo o envíatelo al ordenador y luego:
 
   ./rebobinado "Chat de WhatsApp con Mi grupo.zip"
 
-Opciones: --agent claude|codex|gemini|opencode|cursor  --yes  --year 2025  --out carpeta
+Opciones: --agent claude|codex|opencode|agy  --yes  --year 2025  --out carpeta
 Más ayuda: ./rebobinado --help
 """
 
@@ -58,6 +58,7 @@ def build_prompt(workdir: Path, fix_errors: list[str] | None = None, inline: boo
             "que lo leas. No hagas preguntas. Sigue las instrucciones de abajo, pero en lugar de",
             "escribir humor.json, RESPONDE ÚNICAMENTE con su contenido: un objeto JSON válido,",
             "sin texto antes ni después y sin bloque de código.",
+            "No uses la red ni busques nada en internet: todo lo que necesitas está aquí.",
         ]
         if fix_errors:
             head += ["", "Tu respuesta anterior tenía estos errores; corrígelos:"] + [f"  - {e}" for e in fix_errors]
@@ -83,6 +84,28 @@ def build_prompt(workdir: Path, fix_errors: list[str] | None = None, inline: boo
         head += ["", "humor.json ya existe pero tiene estos errores. Corrígelos sin cambiar lo que está bien:"]
         head += [f"  - {e}" for e in fix_errors]
     return "\n".join(head) + "\n\n---\n\n" + instructions
+
+
+# Linux limita cada argumento a 128 KiB (MAX_ARG_STRLEN). Dejamos margen para el reintento,
+# que añade la respuesta anterior y los errores.
+ARG_LIMIT = 100_000
+
+
+def fit_sample(chat, year, workdir: Path, budget: int, limit: int = ARG_LIMIT) -> str:
+    """Muestra para agentes que reciben el prompt como argumento: recorta el presupuesto
+    hasta que el prompt completo quepa en `limit` bytes."""
+    for _ in range(6):
+        sample = build_sample(chat, year, budget=budget)
+        (workdir / "muestra.txt").write_text(sample, encoding="utf-8")
+        size = len(build_prompt(workdir, inline=True).encode("utf-8"))
+        if size <= limit:
+            return sample
+        # quitamos lo que sobra (en bytes, que con tildes y emojis son más que caracteres)
+        ratio = len(sample) / max(1, len(sample.encode("utf-8")))
+        budget = int(min(budget, len(sample)) - (size - limit) * ratio) - 500
+        if budget < 2_000:
+            break
+    raise SystemExit("No consigo que la muestra quepa en el prompt; prueba con --budget más bajo.")
 
 
 def ask(question: str, default: bool = False) -> bool:
@@ -143,28 +166,40 @@ def run_agent(agent, binary: str, workdir: Path, fix_errors=None, timeout: int =
     """Ejecuta el agente. Su salida va a agente.log (en modo en línea, incluye la muestra)."""
     prompt = build_prompt(workdir, fix_errors, inline=agent.inline)
     cmd = agent.command(prompt, str(workdir), binary)
-    shown = " ".join(c if c != prompt else "«instrucciones»" for c in cmd)
+    label = "«instrucciones + estadísticas + muestra»" if agent.inline else "«instrucciones»"
+    shown = " ".join(c if c != prompt else label for c in cmd)
     log = workdir / "agente.log"
-    print(f"\n→ {shown}" + ("  < «instrucciones + estadísticas + muestra»" if agent.inline else ""))
+    print(f"\n→ {shown}" + ("  < «instrucciones + estadísticas + muestra»" if agent.inline and agent.stdin_prompt else ""))
     print(f"  Trabajando… puede tardar unos minutos. Registro: {log}")
     env = {**os.environ, **agent.env}
     answer = workdir / ANSWER_FILE
     if agent.inline and answer.exists():
         answer.unlink()
+    via_stdin = agent.inline and agent.stdin_prompt
     try:
         with open(log, "a", encoding="utf-8") as fh:
             fh.write(f"\n===== {' '.join(shown.split()[:2])} =====\n")
             fh.flush()
-            code = subprocess.run(cmd, cwd=workdir, env=env, timeout=timeout, stdout=fh, stderr=subprocess.STDOUT,
-                                  input=prompt if agent.inline else None,
-                                  stdin=None if agent.inline else subprocess.DEVNULL, text=True).returncode
+            out = open(answer, "w", encoding="utf-8") if agent.answer_on_stdout else fh
+            try:
+                code = subprocess.run(cmd, cwd=workdir, env=env, timeout=timeout, stdout=out,
+                                      stderr=subprocess.STDOUT if out is fh else fh,
+                                      input=prompt if via_stdin else None,
+                                      stdin=None if via_stdin else subprocess.DEVNULL, text=True).returncode
+            finally:
+                if out is not fh:
+                    out.close()
     except subprocess.TimeoutExpired:
         print(f"El agente no ha terminado en {timeout // 60} minutos.")
         return 124
     if agent.inline and answer.exists():
-        body = extract_json(answer.read_text(encoding="utf-8"))
+        text = answer.read_text(encoding="utf-8")
+        body = extract_json(text)
         if body:
             (workdir / "humor.json").write_text(body + "\n", encoding="utf-8")
+        elif agent.answer_on_stdout and text.strip():
+            with open(log, "a", encoding="utf-8") as fh:
+                fh.write(text)
     if code != 0 or not (workdir / "humor.json").exists():
         tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-12:]
         print("  Últimas líneas del registro:\n    " + "\n    ".join(tail))
@@ -185,7 +220,7 @@ def main(argv=None) -> int:
         epilog="Agentes: " + ", ".join(f"{a.id} ({a.binary})" for a in AGENTS),
     )
     ap.add_argument("chat", nargs="?", help="el .zip o .txt exportado de WhatsApp")
-    ap.add_argument("--agent", help="agente a usar sin preguntar (claude, codex, gemini, opencode, cursor)")
+    ap.add_argument("--agent", help="agente a usar sin preguntar (" + ", ".join(a.id for a in AGENTS) + ")")
     ap.add_argument("--yes", "-y", action="store_true", help="no pedir confirmación antes de enviar la muestra al agente")
     ap.add_argument("--no-agent", action="store_true", help="no usar ningún agente: página solo con estadísticas")
     ap.add_argument("--out", help="carpeta de trabajo (por defecto: ./rebobinado-AÑO)")
@@ -241,8 +276,11 @@ def main(argv=None) -> int:
             if not (args.yes or (interactive and ask("¿Genero la página solo con estadísticas, sin humor?", True))):
                 return 1
         else:
-            sample = build_sample(chat, year, budget=args.budget)
-            (out / "muestra.txt").write_text(sample, encoding="utf-8")
+            if agent.inline and not agent.stdin_prompt:
+                sample = fit_sample(chat, year, out, args.budget)
+            else:
+                sample = build_sample(chat, year, budget=args.budget)
+                (out / "muestra.txt").write_text(sample, encoding="utf-8")
             n = sum(1 for line in sample.splitlines() if line.startswith("["))
             print(f"\nUsaré {agent.name}{'' if agent.tested else ' (integración sin probar)'}.")
             print(f"Permisos: {agent.permissions}.")

@@ -4,8 +4,8 @@ Cada agente se ejecuta con la carpeta de trabajo como directorio actual y con lo
 permisos más estrechos que permite su CLI: leer stats.json y muestra.txt y escribir
 humor.json en esa carpeta. El chat original nunca se le pasa.
 
-«tested» indica si las flags se han comprobado contra el `--help` real de la CLI.
-Las de los agentes no probados están sacadas de su documentación y pueden cambiar.
+Solo están los agentes probados de principio a fin con la CLI real (lanzador → humor.json
+válido → página). «tested» queda para marcar integraciones nuevas mientras se prueban.
 """
 from __future__ import annotations
 
@@ -28,6 +28,11 @@ class Agent:
     # inline=True: el agente no toca ficheros. Recibe stats.json y muestra.txt dentro del prompt
     # (por stdin) y su respuesta final, que se guarda en ANSWER_FILE, es el contenido de humor.json.
     inline: bool = False
+    # Solo en modo en línea: cómo llega el prompt y de dónde sale la respuesta.
+    # stdin_prompt=False → el prompt va como argumento (tope de Linux: 128 KiB por argumento).
+    # answer_on_stdout=True → la salida estándar del agente es la respuesta (se guarda en ANSWER_FILE).
+    stdin_prompt: bool = True
+    answer_on_stdout: bool = False
 
     def command(self, prompt: str, workdir: str, binary: str | None = None) -> list[str]:
         return self.build(binary or self.binary, prompt, workdir)
@@ -51,19 +56,24 @@ def _codex(b, prompt, workdir):
             "-C", workdir, "-o", f"{workdir}/{ANSWER_FILE}", "-"]
 
 
-def _gemini(b, prompt, workdir):
-    # Prompt posicional = modo no interactivo. auto_edit aprueba solo las ediciones de ficheros
-    # (dentro del espacio de trabajo, que es la carpeta actual); los comandos de shell no se aprueban.
-    return [b, "--approval-mode", "auto_edit", prompt]
-
-
 def _opencode(b, prompt, workdir):
     return [b, "run", "--dir", workdir, prompt]
 
 
-def _cursor(b, prompt, workdir):
-    # Sin probar: --force permite escribir ficheros en modo -p según la documentación de Cursor.
-    return [b, "-p", "--output-format", "text", "--force", prompt]
+# Antigravity CLI no admite reglas por carpeta que funcionen junto a una denegación general
+# (la denegación gana), así que va en modo en línea con todas las herramientas de ficheros,
+# comandos y MCP denegadas. Ajustes solo para esta sesión: --settings no se guarda nunca.
+AGY_SETTINGS = json.dumps({
+    "permissions": {"allow": [], "deny": ["command(*)", "read_file(*)", "write_file(*)",
+                                          "edit_file(*)", "mcp(*)"]},
+    "allowNonWorkspaceAccess": False,
+}, separators=(",", ":"))
+
+
+def _agy(b, prompt, workdir):
+    # -p tiene que ir al final y seguido del prompt (agy no lee el prompt por stdin).
+    return [b, "--mode", "accept-edits", "--disable-slash-commands", "--settings", AGY_SETTINGS,
+            "--output-format", "text", "-p", prompt]
 
 
 OPENCODE_PERMISSIONS = json.dumps({
@@ -76,13 +86,13 @@ AGENTS: list[Agent] = [
           permissions="modo --restricted: solo Read/Write/Edit dentro de la carpeta de trabajo; sin shell ni web"),
     Agent("codex", "Codex CLI", "codex", True, _codex, inline=True,
           permissions="sandbox read-only y sin ficheros: recibe la muestra en el prompt y responde con el JSON"),
-    Agent("gemini", "Gemini CLI", "gemini", True, _gemini,
-          permissions="approval-mode auto_edit: aprueba solo ediciones en la carpeta de trabajo; no ejecuta comandos"),
     Agent("opencode", "OpenCode", "opencode", True, _opencode,
           env={"OPENCODE_CONFIG_CONTENT": OPENCODE_PERMISSIONS},
           permissions="permisos por configuración: editar sí; shell, web y carpetas externas, no"),
-    Agent("cursor", "Cursor Agent", "cursor-agent", False, _cursor, aliases=("cursor-agent",),
-          permissions="--force para poder escribir (sin probar: revisa su configuración de permisos)"),
+    Agent("agy", "Antigravity CLI", "agy", True, _agy, aliases=("antigravity",), inline=True,
+          stdin_prompt=False, answer_on_stdout=True,
+          permissions="sin ficheros, comandos ni MCP (denegados en ajustes de sesión): recibe la muestra en el "
+                      "prompt y responde con el JSON. Su búsqueda web no se puede desactivar; el prompt la prohíbe"),
 ]
 
 
