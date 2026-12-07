@@ -16,7 +16,8 @@ concurrency:
 jobs:
   python:
     name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # 24.04: la última imagen con Python 3.9 en setup-python (el mínimo que admitimos)
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -40,9 +41,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
       - name: La demo está al día con el chat de ejemplo
         run: |
           sh examples/regenerar-demo.sh
           git diff --exit-code -- docs/index.html examples/
       - name: Verificación a tamaño de móvil
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tests/browser_check.mjs docs/index.html
