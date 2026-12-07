@@ -61,7 +61,7 @@ Useful options:
 
 | Option | What for |
 | --- | --- |
-| `--agent claude\|codex\|gemini\|opencode\|cursor` | Choose the agent without asking |
+| `--agent claude\|codex\|opencode\|agy` | Choose the agent without asking |
 | `--yes` | Don't ask before sending the sample |
 | `--year 2025` | Another year (default: the year of the last message) |
 | `--merge "+1 555 0100=Ann"` | Merge two names (repeatable) |
@@ -77,8 +77,17 @@ Useful options:
 | Claude Code | `claude` | `claude -p … --restricted --tools Read,Write,Edit --permission-mode acceptEdits`: no shell or web, file tools confined to the work folder | Tested end to end |
 | Codex CLI | `codex` | `codex exec --sandbox read-only … -o answer -`: no file access; gets stats and sample on stdin and answers with the JSON | Tested end to end |
 | OpenCode | `opencode` | `opencode run --dir …` with permissions via `OPENCODE_CONFIG_CONTENT`: edits yes; shell, web and outside folders no | Tested end to end |
-| Gemini CLI | `gemini` | `gemini --approval-mode auto_edit "<prompt>"`: approves edits only, no commands | Flags checked against `--help`; no full run (the test account had no Google Cloud project) |
-| Cursor Agent | `cursor-agent` | `cursor-agent -p --force …` | **Untested** (not installed): flags from its docs |
+| Antigravity CLI | `agy` | `agy --settings '{…deny…}' --output-format text -p "<prompt>"`: file, command and MCP tools denied for that session only; gets stats and sample in the prompt and answers with the JSON | Tested end to end |
+
+Only agents tested end to end are listed. If you use another one, open an issue or a PR
+with the test.
+
+> Codex and Antigravity run in "inline mode": they don't touch files. Codex, because its
+> Linux sandbox (bubblewrap) doesn't work on a default Ubuntu 24.04. Antigravity, because
+> its per-folder rules can't be combined with a blanket deny. Antigravity gets the prompt
+> as an argument: if it doesn't fit (Linux caps each argument at 128 KiB), the launcher
+> shrinks the sample. Its web search can't be turned off in settings; the prompt asks it
+> not to use it.
 
 ### Option B: Claude Code skill
 

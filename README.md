@@ -57,7 +57,7 @@ Opciones útiles:
 
 | Opción | Para qué |
 | --- | --- |
-| `--agent claude\|codex\|gemini\|opencode\|cursor` | Elegir agente sin preguntar |
+| `--agent claude\|codex\|opencode\|agy` | Elegir agente sin preguntar |
 | `--yes` | No pedir confirmación antes de enviar la muestra |
 | `--year 2025` | Analizar otro año (por defecto, el del último mensaje) |
 | `--merge "+34 600 00 00 00=Ana"` | Unir dos nombres (repetible) |
@@ -73,12 +73,17 @@ Opciones útiles:
 | Claude Code | `claude` | `claude -p … --restricted --tools Read,Write,Edit --permission-mode acceptEdits`: sin shell ni web, ficheros solo en la carpeta de trabajo | Probado de punta a punta |
 | Codex CLI | `codex` | `codex exec --sandbox read-only … -o respuesta -`: no toca ficheros; recibe estadísticas y muestra por stdin y responde con el JSON | Probado de punta a punta |
 | OpenCode | `opencode` | `opencode run --dir …` con permisos por `OPENCODE_CONFIG_CONTENT`: editar sí; shell, web y carpetas externas, no | Probado de punta a punta |
-| Gemini CLI | `gemini` | `gemini --approval-mode auto_edit "<prompt>"`: aprueba solo ediciones, no comandos | Flags comprobadas con `--help`; sin prueba completa (la cuenta de prueba no tenía proyecto de Google Cloud) |
-| Cursor Agent | `cursor-agent` | `cursor-agent -p --force …` | **Sin probar** (no estaba instalado): flags según su documentación |
+| Antigravity CLI | `agy` | `agy --settings '{…deny…}' --output-format text -p "<prompt>"`: ficheros, comandos y MCP denegados solo para esa sesión; recibe estadísticas y muestra en el prompt y responde con el JSON | Probado de punta a punta |
 
-> Codex va en «modo en línea» porque su sandbox de Linux (bubblewrap) no funciona en
-> Ubuntu 24.04 con la configuración por defecto. Así además no necesita ningún permiso
-> sobre ficheros.
+Solo aparecen los agentes que se han probado de principio a fin. Si usas otro, abre una
+*issue* o un PR con la prueba.
+
+> Codex y Antigravity van en «modo en línea»: no tocan ficheros. Codex, porque su sandbox
+> de Linux (bubblewrap) no funciona en Ubuntu 24.04 con la configuración por defecto.
+> Antigravity, porque sus reglas por carpeta no se pueden combinar con una denegación
+> general. Antigravity recibe el prompt como argumento: si no cabe (Linux limita cada
+> argumento a 128 KiB), el lanzador reduce la muestra. Su búsqueda web no se puede
+> desactivar por configuración; el prompt le pide que no la use.
 
 ### Opción B: skill de Claude Code
 
