@@ -1,0 +1,4 @@
+[1/1/26, 10:00:00] Cuadrilla Test: ‎Los mensajes y las llamadas están cifrados de extremo a extremo.
+[1/1/26, 10:01:10] Ana: Hola a todos, bienvenido ⁨+34 633 44 55 66⁩
+[1/1/26, 10:02:00] ‪+34 633 44 55 66‬: gracias! guardadme como Iker, que soy el 633 445 566
+[1/1/26, 10:03:00] Ana: hecho @⁨+34 633 44 55 66⁩ 😂
