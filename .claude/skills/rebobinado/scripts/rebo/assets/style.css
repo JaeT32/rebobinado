@@ -153,7 +153,9 @@ ul.pts.awards li b { font-size: 5cqw; }
 .bars span { width: 100%; min-height: 2px; border-radius: 1.4cqw 1.4cqw .4cqw .4cqw; background: var(--fg); opacity: .85; transform-origin: bottom; }
 .card.on .bars span { animation: grow .7s .15s both cubic-bezier(.2, .8, .2, 1); }
 .bars span.top { opacity: 1; box-shadow: 0 0 0 .6cqw var(--b1); }
-.bars em { font: 700 2.8cqw/1 var(--body); font-style: normal; opacity: .7; }
+/* min-height reserva la franja de la etiqueta en todas las columnas, incluso
+   las vacías, para que las barras se apoyen en la misma línea de base. */
+.bars em { font: 700 2.8cqw/1 var(--body); font-style: normal; opacity: .7; display: block; width: 100%; text-align: center; min-height: 1em; }
 .bars.hours { gap: .5cqw; height: 26cqw; }
 .bars.hours em { font-size: 2.3cqw; }
 @keyframes grow { from { transform: scaleY(0); } }
