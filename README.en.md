@@ -93,6 +93,7 @@ You can also use the alias with `--exclude "Contact 2"`. With the skill, just te
 | Codex CLI | `codex` | `codex exec --sandbox read-only … -o answer -`: no file access; gets stats and sample on stdin and answers with the JSON | Tested end to end |
 | OpenCode | `opencode` | `opencode run --dir …` with permissions via `OPENCODE_CONFIG_CONTENT`: edits yes; shell, web and outside folders no | Tested end to end |
 | Antigravity CLI | `agy` | `agy --settings '{…deny…}' --output-format text -p "<prompt>"`: file, command and MCP tools denied for that session only; gets stats and sample in the prompt and answers with the JSON | Tested end to end |
+| GitHub Copilot CLI | `copilot` | `copilot` with the prompt on stdin and the answer on stdout: non-interactive mode automatically denies every tool (shell, files, web); gets stats and sample in the prompt and answers with the JSON | Tested end to end |
 
 Only agents tested end to end are listed. If you use another one, open an issue or a PR
 with the test.

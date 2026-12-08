@@ -95,7 +95,8 @@ class Detection(unittest.TestCase):
             self.assertEqual(detect(path=d), [])
 
     def test_only_tested_agents_are_shipped(self):
-        self.assertEqual([a.id for a in AGENTS], ["claude", "codex", "opencode", "agy"])
+        self.assertEqual([a.id for a in AGENTS],
+                         ["claude", "codex", "opencode", "agy", "copilot"])
         self.assertTrue(all(a.tested for a in AGENTS))
         with TemporaryDirectory() as d:
             for name in ("gemini", "cursor-agent"):
@@ -142,6 +143,11 @@ class Commands(unittest.TestCase):
         for rule in ("command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "mcp(*)"):
             self.assertIn(rule, deny)
         self.assertTrue(a.inline and a.answer_on_stdout and not a.stdin_prompt)
+
+    def test_copilot_prompt_on_stdin_answer_on_stdout(self):
+        a = by_id("copilot")
+        self.assertEqual(self.cmd("copilot"), ["copilot"])  # sin argumentos: todo por stdio
+        self.assertTrue(a.inline and a.stdin_prompt and a.answer_on_stdout)
 
     def test_opencode_run_with_permissions(self):
         a = by_id("opencode")

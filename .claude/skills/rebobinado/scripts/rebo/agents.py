@@ -76,6 +76,13 @@ def _agy(b, prompt, workdir):
             "--output-format", "text", "-p", prompt]
 
 
+def _copilot(b, prompt, workdir):
+    # Modo en línea sin argumentos: el prompt entra por stdin y la respuesta por stdout.
+    # El modo no interactivo no puede pedir confirmación, así que deniega automáticamente
+    # cualquier petición de herramienta (shell, ficheros, web): el modelo solo ve lo del prompt.
+    return [b]
+
+
 OPENCODE_PERMISSIONS = json.dumps({
     "permission": {"edit": "allow", "read": "allow", "bash": "deny", "webfetch": "deny",
                    "external_directory": "deny"},
@@ -93,6 +100,10 @@ AGENTS: list[Agent] = [
           stdin_prompt=False, answer_on_stdout=True,
           permissions="sin ficheros, comandos ni MCP (denegados en ajustes de sesión): recibe la muestra en el "
                       "prompt y responde con el JSON. Su búsqueda web no se puede desactivar; el prompt la prohíbe"),
+    Agent("copilot", "GitHub Copilot CLI", "copilot", True, _copilot, inline=True,
+          answer_on_stdout=True,
+          permissions="modo no interactivo: deniega automáticamente cualquier herramienta (shell, ficheros, web); "
+                      "recibe la muestra en el prompt por stdin y responde con el JSON por stdout"),
 ]
 
 

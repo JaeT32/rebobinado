@@ -28,6 +28,14 @@ SKILL_DIR = Path(__file__).resolve().parents[2]
 SCRIPTS = SKILL_DIR / "scripts"
 INSTRUCTIONS = SKILL_DIR / "instrucciones.md"
 
+# Consolas Windows (cp1252) no pueden imprimir «→» y friends: no dejar que un print tumbe el lanzador.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(errors="replace")
+        except Exception:
+            pass
+
 EXPORT_HELP = """\
 Rebobinado necesita el chat exportado de WhatsApp (.zip o .txt).
 
@@ -38,7 +46,7 @@ Guárdalo o envíatelo al ordenador y luego:
 
   ./rebobinado "Chat de WhatsApp con Mi grupo.zip"
 
-Opciones: --agent claude|codex|opencode|agy  --yes  --year 2025  --out carpeta
+Opciones: --agent claude|codex|opencode|agy|copilot  --yes  --year 2025  --out carpeta
 Más ayuda: ./rebobinado --help
 """
 
