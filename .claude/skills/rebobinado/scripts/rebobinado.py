@@ -26,10 +26,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rebo import humor as humor_mod  # noqa: E402
-from rebo.parser import parse_file  # noqa: E402
+from rebo.contacts import load_chat, parse_alias, unnamed_notice  # noqa: E402
 from rebo.render import DEFAULT_CREDIT_URL, build_html  # noqa: E402
 from rebo.sample import build_sample  # noqa: E402
-from rebo.stats import compute, default_year, summary_text, write_json  # noqa: E402
+from rebo.stats import compute, summary_text, write_json  # noqa: E402
 
 
 def _merge_arg(values: list[str] | None) -> dict[str, str]:
@@ -43,10 +43,9 @@ def _merge_arg(values: list[str] | None) -> dict[str, str]:
 
 
 def _load(args):
-    chat = parse_file(args.chat, merge=_merge_arg(args.merge))
-    year = args.year or default_year(chat)
-    for name in args.exclude or []:
-        chat.messages = [m for m in chat.messages if m.author != name]
+    chat, year, contacts = load_chat(args.chat, merge=_merge_arg(args.merge), names=parse_alias(args.alias),
+                                     exclude=args.exclude, year=args.year)
+    args.contacts = contacts
     return chat, year
 
 
@@ -67,6 +66,9 @@ def cmd_stats(args, quiet=False):
     _write_json(out / "stats.json", stats)
     if not quiet:
         print(summary_text(stats))
+        notice = unnamed_notice(args.contacts)
+        if notice:
+            print(notice)
         print(f"→ {out / 'stats.json'}")
     return chat, stats
 
@@ -148,7 +150,9 @@ def main(argv=None) -> int:
         p.add_argument("chat", help="ruta al .zip o .txt exportado de WhatsApp")
         p.add_argument("--year", type=int, help="año a analizar (por defecto, el del último mensaje)")
         p.add_argument("--merge", action="append", metavar="ORIGEN=DESTINO",
-                       help="unir dos nombres (p. ej. un número de teléfono y su nombre). Repetible")
+                       help="unir dos nombres en uno. Repetible")
+        p.add_argument("--alias", action="append", metavar="'Contacto 1=Nombre'",
+                       help="poner nombre a un contacto sin nombre (el chat trae su número). Repetible")
         p.add_argument("--exclude", action="append", metavar="NOMBRE", help="dejar fuera a alguien. Repetible")
 
     def out_arg(p):

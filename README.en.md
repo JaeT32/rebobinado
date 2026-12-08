@@ -64,11 +64,26 @@ Useful options:
 | `--agent claude\|codex\|opencode\|agy` | Choose the agent without asking |
 | `--yes` | Don't ask before sending the sample |
 | `--year 2025` | Another year (default: the year of the last message) |
-| `--merge "+1 555 0100=Ann"` | Merge two names (repeatable) |
+| `--merge "Ann R=Ann"` | Merge two names (repeatable) |
+| `--alias "Contact 1=Ann"` | Name a contact that only has a phone number (repeatable; see below) |
 | `--exclude "Name"` | Leave someone out (repeatable) |
 | `--budget 30000` | Maximum sample size in characters (default 60,000) |
 | `--no-agent` | No AI: statistics and automatic texts only |
 | `--list-agents` | Show installed agents |
+
+**Unnamed contacts.** If someone in the group isn't in your contacts, WhatsApp exports
+their phone number as their name. Rebobinado replaces it with «Contact 1», «Contact 2»…
+(«Contacto» in Spanish chats; ordered by number of messages, also when the number shows
+up inside a message or in a mention) before writing `stats.json` and `muestra.txt`, so the
+number never reaches the model or the page. It tells you how many there are at the start.
+To show their name instead:
+
+```bash
+./rebobinado chat.zip --alias "Contact 1=Ann" --alias "Contact 2=Gus"
+```
+
+You can also use the alias with `--exclude "Contact 2"`. With the skill, just tell Claude
+(«Contact 1 is Ann») and it will rerun the step with `--alias`.
 
 #### Supported agents
 
@@ -144,7 +159,7 @@ The footer reads "Made with Rebobinado → link". Change the link with
   machine. Nothing is uploaded to any Rebobinado server (there isn't one).
 - **Only the sample goes through the model.** The agent reads `stats.json` (numbers and
   frequent words) and `muestra.txt`: at most ~60,000 characters, with phone numbers,
-  emails and links removed, and no media or deleted messages. That text is sent to your
+  emails and links removed (authors that are just a number become «Contact 1», «Contact 2»…), and no media or deleted messages. That text is sent to your
   chosen agent's AI provider, under its terms. You can review `muestra.txt` before
   confirming, shrink it with `--budget`, or skip AI entirely (`--no-agent`).
 - **The agent never sees the original chat.** It runs in the work folder with the
@@ -177,6 +192,8 @@ optionally, for the headless Chrome check.
   between devices.
 - Humour depends on the model and the sample; in huge chats the sample is a small part of
   the year. It can get things wrong: review it.
+- People WhatsApp exports as a phone number show up as «Contact 1», «Contact 2»… unless
+  you use `--alias` or the agent gives them a `display_name`.
 
 ## Development
 

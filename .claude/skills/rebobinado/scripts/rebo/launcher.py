@@ -19,10 +19,10 @@ from pathlib import Path
 
 from . import humor as humor_mod
 from .agents import AGENTS, ANSWER_FILE, by_id, detect
-from .parser import parse_file
+from .contacts import load_chat, parse_alias, unnamed_notice
 from .render import DEFAULT_CREDIT_URL, build_html
 from .sample import build_sample
-from .stats import compute, default_year, summary_text, write_json
+from .stats import compute, summary_text, write_json
 
 SKILL_DIR = Path(__file__).resolve().parents[2]
 SCRIPTS = SKILL_DIR / "scripts"
@@ -226,6 +226,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", help="carpeta de trabajo (por defecto: ./rebobinado-AÑO)")
     ap.add_argument("--year", type=int, help="año a analizar (por defecto, el del último mensaje)")
     ap.add_argument("--merge", action="append", default=[], metavar="ORIGEN=DESTINO", help="unir dos nombres (repetible)")
+    ap.add_argument("--alias", action="append", default=[], metavar="'Contacto 1=Nombre'",
+                    help="poner nombre a un contacto sin nombre, que el chat trae como número (repetible)")
     ap.add_argument("--exclude", action="append", default=[], metavar="NOMBRE", help="dejar fuera a alguien (repetible)")
     ap.add_argument("--budget", type=int, default=60_000, help="máximo de caracteres de la muestra (60000)")
     ap.add_argument("--credit-url", help="URL del pie «Hecho con Rebobinado»")
@@ -255,9 +257,8 @@ def main(argv=None) -> int:
         a, b = m.split("=", 1)
         merge[a.strip()] = b.strip()
     try:
-        chat = parse_file(args.chat, merge=merge)
-        chat.messages = [m for m in chat.messages if m.author not in set(args.exclude)]
-        year = args.year or default_year(chat)
+        chat, year, contacts = load_chat(args.chat, merge=merge, names=parse_alias(args.alias),
+                                         exclude=args.exclude, year=args.year)
         stats = compute(chat, year)
     except (ValueError, FileNotFoundError) as e:
         print(f"Error: {e}")
@@ -266,6 +267,9 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "stats.json", stats)
     print(summary_text(stats))
+    notice = unnamed_notice(contacts, cmd="./rebobinado CHAT --alias")
+    if notice:
+        print("\n" + notice)
 
     humor = None
     if not args.no_agent:
