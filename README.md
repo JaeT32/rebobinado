@@ -225,6 +225,8 @@ examples/regenerar-demo.sh                   # regenera el chat inventado y docs
 - `docs/`: la demo generada, lista para GitHub Pages.
 - `tests/`: tests y fixtures inventadas de cada formato.
 
+¿Quieres contribuir? Lee la [guía de contribución](CONTRIBUTING.md).
+
 ## Licencia
 
 [MIT](LICENSE) © 2026 Jon Andoni Ezquerra.
