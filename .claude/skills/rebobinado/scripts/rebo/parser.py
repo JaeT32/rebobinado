@@ -23,7 +23,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Caracteres invisibles que WhatsApp mete por todas partes.
-INVISIBLES = dict.fromkeys(map(ord, "‎‏‪‫‬‭‮﻿"), None)
+INVISIBLES = dict.fromkeys(map(ord, "‎‏‪‫‬‭‮﻿\u2066\u2067\u2068\u2069"), None)
 
 HEADER = re.compile(
     r"""^\[?
