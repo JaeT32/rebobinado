@@ -60,11 +60,25 @@ Opciones útiles:
 | `--agent claude\|codex\|opencode\|agy` | Elegir agente sin preguntar |
 | `--yes` | No pedir confirmación antes de enviar la muestra |
 | `--year 2025` | Analizar otro año (por defecto, el del último mensaje) |
-| `--merge "+34 600 00 00 00=Ana"` | Unir dos nombres (repetible) |
+| `--merge "Ana R=Ana"` | Unir dos nombres (repetible) |
+| `--alias "Contacto 1=Ainara"` | Poner nombre a un contacto sin nombre (repetible; ver abajo) |
 | `--exclude "Nombre"` | Dejar fuera a alguien (repetible) |
 | `--budget 30000` | Tamaño máximo de la muestra, en caracteres (60 000 por defecto) |
 | `--no-agent` | Sin IA: página solo con estadísticas y textos automáticos |
 | `--list-agents` | Ver qué agentes hay instalados |
+
+**Contactos sin nombre.** Si alguien del grupo no está en tus contactos, WhatsApp exporta
+su número de teléfono como nombre. Rebobinado lo cambia por «Contacto 1», «Contacto 2»…
+(por orden de mensajes, también cuando el número aparece dentro de un mensaje o en una
+mención) antes de escribir `stats.json` y `muestra.txt`, así que el número no llega al
+modelo ni a la página. Al empezar te dice cuántos hay. Para que salga su nombre:
+
+```bash
+./rebobinado chat.zip --alias "Contacto 1=Ainara" --alias "Contacto 2=Iker"
+```
+
+El alias se puede usar también en `--exclude "Contacto 2"`. Con la skill, díselo a Claude
+(«Contacto 1 es Ainara») y repetirá el paso con `--alias`.
 
 #### Agentes compatibles
 
@@ -147,7 +161,7 @@ y en [`esquema-humor.json`](.claude/skills/rebobinado/esquema-humor.json).
   Python en tu ordenador. Nada se sube a ningún servidor de Rebobinado (no hay).
 - **Solo la muestra pasa por el modelo.** El agente lee `stats.json` (números y palabras
   frecuentes) y `muestra.txt`: unos 60 000 caracteres como máximo, sin teléfonos, correos
-  ni enlaces, sin multimedia ni mensajes borrados. Ese texto se envía al proveedor de IA
+  ni enlaces (los autores que solo son un número pasan a ser «Contacto 1», «Contacto 2»…), sin multimedia ni mensajes borrados. Ese texto se envía al proveedor de IA
   del agente que elijas, con sus condiciones. Puedes revisar `muestra.txt` antes de
   confirmar, reducirla con `--budget` o no usar IA (`--no-agent`).
 - **El agente no ve el chat original.** Se ejecuta en la carpeta de trabajo, con los
@@ -183,8 +197,8 @@ Chrome headless.
   un poco entre dispositivos.
 - El humor depende del modelo y de la muestra: con chats enormes, la muestra es una
   pequeña parte del año. Y puede equivocarse: revísalo.
-- Las personas con su número como nombre aparecen con el número salvo que uses `--merge`
-  o el agente les ponga `display_name`.
+- Las personas que WhatsApp exporta con su número salen como «Contacto 1», «Contacto 2»…
+  salvo que uses `--alias` o el agente les ponga `display_name`.
 
 ## Desarrollo
 

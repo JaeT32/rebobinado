@@ -32,9 +32,19 @@ python3 SKILL_DIR/scripts/rebobinado.py stats "<ruta al chat>" --out "<carpeta>"
 ```
 
 Opciones útiles: `--year 2025` (por defecto, el año del último mensaje),
-`--merge "+34 600 00 00 00=Ana"` para unir nombres, `--exclude "Nombre"`.
+`--merge "Ana R=Ana"` para unir nombres, `--exclude "Nombre"` y
+`--alias "Contacto 1=Ainara"` para poner nombre a un contacto sin nombre.
 Enseña al usuario el resumen (personas y mensajes) y pregúntale si quiere unir o
 renombrar a alguien antes de seguir.
+
+**Contactos sin nombre.** Si alguien del grupo no está en los contactos de quien exportó
+el chat, WhatsApp pone su número de teléfono como autor. El script lo sustituye (como
+autor y dentro de los mensajes) por «Contacto 1», «Contacto 2»… por orden de mensajes,
+y avisa de cuántos hay («Hay N contactos sin nombre…»). Tú nunca ves el número. Si sale
+ese aviso, díselo al usuario: cuántos contactos sin nombre hay, cuántos mensajes tiene
+cada uno, y que si quiere que en la página salga su nombre puede decírtelo; entonces
+repite este paso con `--alias "Contacto 1=Nombre"` (una vez por contacto). Si no, la
+página usará «Contacto N». No le pidas el número ni intentes adivinarlo.
 
 ### 3. Pide permiso antes de leer mensajes
 
@@ -54,7 +64,8 @@ renombrar a alguien antes de seguir.
 python3 SKILL_DIR/scripts/rebobinado.py sample "<ruta al chat>" --out "<carpeta>" [--year …] [--merge …] [--budget 60000]
 ```
 
-Usa las mismas opciones `--year`, `--merge` y `--exclude` que en el paso 2.
+Usa las mismas opciones `--year`, `--merge`, `--alias` y `--exclude` que en el paso 2,
+para que los alias de la muestra coincidan con los de `stats.json`.
 No abras el chat original: solo `stats.json` y `muestra.txt`.
 
 ### 5. Escribe el humor

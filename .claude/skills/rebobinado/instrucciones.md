@@ -89,7 +89,8 @@ Reglas del esquema:
 - `big_days`: hasta 3, con fechas de `stats.json` → `top_days` (deben tener mensajes).
 - `quotes`: hasta 4. `awards`: entre 4 y 8, repartidos (no todos para la misma persona).
 - `people`: una entrada por cada persona de `stats.json`. Si alguien aparece como
-  número de teléfono y en la muestra se ve su nombre de pila, ponlo en `display_name`.
+  «Contacto 1», «Contacto 2»… (WhatsApp solo tenía su número, que se ha quitado) y en la
+  muestra se ve claramente su nombre de pila, puedes ponerlo en `display_name`.
   `hidden: true` quita su historia (úsalo solo si te lo piden).
 - «Tu estado con…»: `status_with` es algo muy suyo (una broma recurrente, un objeto,
   otra persona del grupo) y `status` es la relación en tono de red social.
