@@ -1,0 +1,58 @@
+name: Nuevo agente
+description: Proponer otro agente de terminal para el lanzador.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Solo se añaden agentes **probados de punta a punta** con la CLI real
+        (lanzador → `humor.json` válido → página) y con los permisos más estrechos que
+        permita. Los detalles están en [CONTRIBUTING.md](https://github.com/jaet32/rebobinado/blob/main/CONTRIBUTING.md#nuevos-agentes).
+        Prueba con `examples/chat-ejemplo.txt`, nunca con un chat real.
+  - type: input
+    id: agent
+    attributes:
+      label: Agente y binario
+      placeholder: "Mi Agente CLI (miagente)"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la CLI
+      description: La que has probado.
+      placeholder: "miagente 1.4.2"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Comando no interactivo
+      description: El comando exacto con el que lo lanzarías.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permisos
+      description: |
+        Cómo se limita a leer `stats.json` y `muestra.txt` y escribir `humor.json` (o el modo
+        en línea, sin ficheros), qué has comprobado que no puede hacer (shell, web, leer
+        fuera de la carpeta…) y qué no se puede desactivar.
+    validations:
+      required: true
+  - type: dropdown
+    id: tested
+    attributes:
+      label: ¿Lo has probado de punta a punta?
+      options:
+        - Sí, con el chat de ejemplo, y sale un humor.json válido
+        - Todavía no
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema en el que lo has probado
+      placeholder: "Ubuntu 24.04, macOS 15…"

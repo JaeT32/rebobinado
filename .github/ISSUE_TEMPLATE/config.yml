@@ -3,3 +3,6 @@ contact_links:
   - name: Problema de seguridad o privacidad
     url: https://github.com/jaet32/rebobinado/security/advisories/new
     about: Infórmalo en privado, no en una issue pública.
+  - name: Guía de contribución
+    url: https://github.com/jaet32/rebobinado/blob/main/CONTRIBUTING.md
+    about: Cómo montar el entorno, pasar los tests y preparar un PR.
