@@ -28,6 +28,10 @@ Desde el móvil, en el grupo que quieras:
 Envíate el fichero al ordenador (correo, Drive, AirDrop…). Vale el `.zip` tal cual o el
 `.txt` que hay dentro. Funciona con exportaciones de Android e iOS en español y en inglés.
 
+¿Sin el móvil a mano? También puedes exportar desde
+[WhatsApp Web en el navegador](docs/export-whatsapp-web.md); el `.zip` que descarga se
+usa igual.
+
 ## 2. Genera tu Rebobinado
 
 Hay dos formas. Las dos hacen lo mismo y comparten las instrucciones para el agente
