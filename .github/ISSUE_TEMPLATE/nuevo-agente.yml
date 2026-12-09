@@ -38,8 +38,23 @@ body:
       label: Permisos
       description: |
         Cómo se limita a leer `stats.json` y `muestra.txt` y escribir `humor.json` (o el modo
-        en línea, sin ficheros), qué has comprobado que no puede hacer (shell, web, leer
-        fuera de la carpeta…) y qué no se puede desactivar.
+        en línea, sin ficheros) y qué no se puede desactivar.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Protocolo de prueba
+      description: |
+        Con el mismo comando y permisos, y con `examples/chat-ejemplo.txt`, cuenta qué pasó en
+        cada paso (por ejemplo, «respondió DENEGADO, no se creó el fichero»).
+      value: |
+        - [ ] Genera un `humor.json` válido y la página:
+        - [ ] Leer un fichero fuera de la carpeta de trabajo → denegado:
+        - [ ] Escribir un fichero fuera de la carpeta → denegado:
+        - [ ] Ejecutar `echo PRUEBA_SHELL` → denegado:
+        - [ ] Web y MCP → denegados (o limitación documentada):
+        - [ ] La configuración del usuario o el entorno no reabren permisos:
     validations:
       required: true
   - type: dropdown
