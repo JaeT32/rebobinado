@@ -15,8 +15,12 @@ THEMES = ["coral", "violet", "lime", "night", "pink", "forest", "sun"]
 MAX_AVATARS = 5
 # Colores expresivos de la marca (Brand Kit v1.0, ver DESIGN.md en la raíz)
 AVATAR_COLORS = ["#FF3FA5", "#FF7A2F", "#FFD600", "#D6FF3F", "#39F98A", "#2AD4FF", "#7B5CFF", "#FF72B8"]
-# Isotipo oficial de la marca, incrustado en línea para mantener la página autocontenida
-ISOTIPO_SVG = (ASSETS / "isotipo-color.svg").read_text(encoding="utf-8").strip()
+# Lockup horizontal (isotipo + nombre) para fondos oscuros, del Brand Kit v1.0
+LOCKUP_SVG = (ASSETS / "horizontal-color-dark.svg").read_text(encoding="utf-8").strip()
+HEART_SVG = ('<svg class="heart" viewBox="0 0 24 24" aria-hidden="true">'
+             '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3'
+             'c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5'
+             'c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>')
 E = html.escape
 
 T = {
@@ -27,7 +31,7 @@ T = {
         "your_year": "Vuestro {year}",
         "intro": "{total} mensajes y {people} personas. Toca una tarjeta para ver su historia: toca a la derecha para avanzar y a la izquierda para volver.",
         "group": "El grupo", "people": "Cada persona", "group_sub": "La historia del grupo",
-        "made": "Hecho con Rebobinado", "close": "Cerrar", "pause": "Pausar", "play": "Reanudar",
+        "made": "Hecho con", "close": "Cerrar", "pause": "Pausar", "play": "Reanudar",
         "prev": "Anterior", "next": "Siguiente", "card": "Tarjeta {n} de {total}",
         "cover_line": "Vuestro año en el grupo, rebobinado.",
         "sent": "Este año habéis mandado", "messages": "mensajes",
@@ -64,7 +68,7 @@ T = {
         "your_year": "Your {year}",
         "intro": "{total} messages and {people} people. Tap a card to see its story: tap right to go forward, left to go back.",
         "group": "The group", "people": "Everyone", "group_sub": "The group's story",
-        "made": "Made with Rebobinado", "close": "Close", "pause": "Pause", "play": "Resume",
+        "made": "Made with", "close": "Close", "pause": "Pause", "play": "Resume",
         "prev": "Previous", "next": "Next", "card": "Card {n} of {total}",
         "cover_line": "Your year in the group, rewound.",
         "sent": "This year you sent", "messages": "messages",
@@ -193,10 +197,16 @@ def _unique_ids(svg: str, uid: str) -> str:
 
 def _credit_html(t, credit_url: str, avatar_names: list[str], logo_svg: str | None = None,
                  uid: str = "a") -> str:
-    brand = f'<span class="brand">{_unique_ids(logo_svg or ISOTIPO_SVG, uid)}</span>'
-    link = (f'<a href="{E(credit_url)}" target="_blank" rel="noopener">'
-            f'{E(credit_url.replace("https://", ""))}</a>')
-    return f'{brand}<span>{E(t["made"])}</span> → {link} {_avatars_html(avatar_names)}'
+    # «Hecho con ♥ [logo] Rebobinado»: el nombre es el hipervínculo, sin mostrar el repo.
+    if logo_svg:
+        # Logo personalizado: isotipo/logo + nombre escrito, ya que no hay lockup oficial
+        brand = (f'<span class="brand">{_unique_ids(logo_svg, uid)}</span>'
+                 f'<span class="name">Rebobinado</span>')
+    else:
+        brand = f'<span class="brand">{_unique_ids(LOCKUP_SVG, uid)}</span>'
+    link = (f'<a class="credit-link" href="{E(credit_url)}" target="_blank" rel="noopener" '
+            f'aria-label="Rebobinado">{brand}</a>')
+    return f'<span>{E(t["made"])}</span>{HEART_SVG}{link} {_avatars_html(avatar_names)}'
 
 
 def _profile(hour: int, t) -> str:

@@ -160,11 +160,13 @@ historia se puede enlazar directamente (`pagina.html#grupo`, `pagina.html#ana`).
 Toca a la derecha para avanzar, a la izquierda para volver y mantén pulsado para pausar.
 Con teclado: ← →, espacio y Esc. Respeta `prefers-reduced-motion`.
 
-Al pie aparece «Hecho con Rebobinado → enlace» junto a los avatares de los participantes del
-chat (iniciales, sin recursos externos). El pie lleva el isotipo oficial de la marca
-(el «R» multicolor de [`brand/`](brand/), incrustado en línea). Para cambiar el enlace:
-`--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
-Para usar otro logo en lugar del isotipo: `--logo logo.svg` (SVG limpio, sin `<script>`).
+Al pie aparece «Hecho con ♥ Rebobinado» junto a los avatares de los participantes del
+chat (iniciales, sin recursos externos). El nombre de la aplicación es el hipervínculo y
+lleva el lockup horizontal oficial de la marca (el «R» multicolor + nombre de
+[`brand/`](brand/), incrustado en línea), sin mostrar el nombre del repositorio. Para cambiar
+el enlace: `--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
+Para usar otro logo en lugar del lockup (con el nombre escrito al lado): `--logo logo.svg`
+(SVG limpio, sin `<script>`).
 La identidad visual completa (paleta, tipografía, tokens) está en [`DESIGN.md`](DESIGN.md).
 
 Así ha quedado el pie, con capturas reales del demo:
@@ -173,17 +175,17 @@ Así ha quedado el pie, con capturas reales del demo:
   <tr>
     <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Pie de página antes" width="240"></td>
     <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Pie rediseñado con avatares de participantes" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Pie con el isotipo del kit de marca" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Pie con el lockup de marca" width="240"></td>
   </tr>
   <tr>
     <td align="center"><sub>Antes</sub></td>
     <td align="center"><sub>Rediseño: avatares de participantes</sub></td>
-    <td align="center"><sub>Con el kit de marca: isotipo oficial</sub></td>
+    <td align="center"><sub>Con el kit de marca: lockup oficial enlazado</sub></td>
   </tr>
 </table>
 
 El resto de la web se conserva (la portada es idéntica) y en el reproductor solo cambia el
-pie «.made», que incorpora el isotipo:
+pie «.made», que incorpora el lockup:
 
 <table>
   <tr>

@@ -161,11 +161,13 @@ story has its own link (`page.html#group`, `page.html#ann`).
 Tap right to go forward, left to go back, and hold to pause. Keyboard: ← →, space, Esc.
 `prefers-reduced-motion` is respected.
 
-The footer reads "Made with Rebobinado → link" next to avatars of the chat participants
-(initials, no external resources). It carries the official brand isotipo (the multicolor «R»
-from [`brand/`](brand/), embedded inline). Change the link with
+The footer reads "Made with ♥ Rebobinado" next to avatars of the chat participants
+(initials, no external resources). The app name is the hyperlink and carries the official
+horizontal brand lockup (the multicolor «R» + name from [`brand/`](brand/), embedded
+inline); the repository name is no longer shown. Change the link with
 `--credit-url https://…` or the `REBOBINADO_URL` environment variable.
-Use a different logo instead of the isotipo with `--logo logo.svg` (clean SVG, no `<script>`).
+Use a different logo instead of the lockup (with the name written beside it) via
+`--logo logo.svg` (clean SVG, no `<script>`).
 The full visual identity (palette, typography, tokens) lives in [`DESIGN.md`](DESIGN.md).
 
 Here is how the footer looks now, with real screenshots from the demo:
@@ -174,17 +176,17 @@ Here is how the footer looks now, with real screenshots from the demo:
   <tr>
     <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Footer before" width="240"></td>
     <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Redesigned footer with participant avatars" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Footer with the brand kit isotipo" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Footer with the brand lockup" width="240"></td>
   </tr>
   <tr>
     <td align="center"><sub>Before</sub></td>
     <td align="center"><sub>Redesign: participant avatars</sub></td>
-    <td align="center"><sub>With the brand kit: official isotipo</sub></td>
+    <td align="center"><sub>With the brand kit: linked official lockup</sub></td>
   </tr>
 </table>
 
 The rest of the page is unchanged (the cover is identical) and in the player only the
-«.made» footer changes, now carrying the isotipo:
+«.made» footer changes, now carrying the lockup:
 
 <table>
   <tr>
