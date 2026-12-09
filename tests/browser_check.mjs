@@ -135,6 +135,7 @@ try {
   const overflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   ok(overflow <= 0, `sin scroll horizontal a ${W}px (sobra ${overflow}px)`);
   ok(await evaluate("!!document.querySelector('.credit a[href]')"), "pie «Hecho con Rebobinado» con enlace");
+  ok(await evaluate("document.querySelectorAll('.credit .avatars .avatar').length >= 2"), "pie con avatares de participantes");
   await shot("01-portada");
 
   // Abrir la historia del grupo tocando su tarjeta.

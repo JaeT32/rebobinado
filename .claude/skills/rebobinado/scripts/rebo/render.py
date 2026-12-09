@@ -11,6 +11,12 @@ from .humor import merge_defaults, slugify
 ASSETS = Path(__file__).resolve().parent / "assets"
 DEFAULT_CREDIT_URL = "https://github.com/jaet32/rebobinado"
 THEMES = ["coral", "violet", "lime", "night", "pink", "forest", "sun"]
+MAX_AVATARS = 5
+AVATAR_COLORS = ["#ff5a4e", "#ffb020", "#c6f432", "#23d18b", "#22d3ee", "#8b5cf6", "#ec4899", "#ff8fcf"]
+HEART_SVG = ('<svg class="brand-heart" viewBox="0 0 24 24" aria-hidden="true">'
+             '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3'
+             'c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5'
+             'c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>')
 E = html.escape
 
 T = {
@@ -153,13 +159,46 @@ def _ticket(rows):
     return '<div class="ticket">' + "".join(f"<div><span>{E(str(a))}</span><span>{E(str(b))}</span></div>" for a, b in rows) + "</div>"
 
 
+def _initials(name: str) -> str:
+    """Iniciales para el avatar: primeras letras de las dos primeras palabras."""
+    words = [w for w in name.split() if w]
+    if not words:
+        return "?"
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[1][0]).upper()
+
+
+def _avatar_color(name: str) -> str:
+    return AVATAR_COLORS[sum(map(ord, name)) % len(AVATAR_COLORS)]
+
+
+def _avatars_html(names: list[str]) -> str:
+    """Pila de avatares con iniciales (sin imágenes externas: la página es autocontenida)."""
+    shown = names[:MAX_AVATARS]
+    extra = len(names) - len(shown)
+    out = [f'<span class="avatar" style="background:{_avatar_color(nm)}" title="{E(nm)}">{E(_initials(nm))}</span>'
+           for nm in shown]
+    if extra > 0:
+        out.append(f'<span class="avatar more" title="+{extra} personas más">+{extra}</span>')
+    return f'<span class="avatars">{"".join(out)}</span>'
+
+
+def _credit_html(t, credit_url: str, avatar_names: list[str], logo_svg: str | None = None) -> str:
+    brand = f'<span class="brand">{logo_svg or HEART_SVG}</span>'
+    link = (f'<a href="{E(credit_url)}" target="_blank" rel="noopener">'
+            f'{E(credit_url.replace("https://", ""))}</a>')
+    return f'{brand}<span>{E(t["made"])}</span> → {link} {_avatars_html(avatar_names)}'
+
+
 def _profile(hour: int, t) -> str:
     if hour < 7:
         return t["profile"][0] if hour >= 5 else t["profile"][4]
     return t["profile"][1 if hour < 13 else 2 if hour < 16 else 3 if hour < 21 else 4]
 
 
-def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT_URL) -> str:
+def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT_URL,
+               logo_svg: str | None = None) -> str:
     H = merge_defaults(humor, stats)
     lang = H.get("lang", "es")
     t = T[lang]
@@ -275,10 +314,15 @@ def build_html(stats: dict, humor: dict | None, credit_url: str = DEFAULT_CREDIT
               f'<p class="h sm">{E(t["thanks"].format(name=nm))}</p>', t["p_award"], "summary")
         stories.append((sid, nm, h["character"], d.cards))
 
-    return _page(stories, stats, g, t, lang, credit_url)
+    avatar_names = []
+    for h in H["people"]:
+        nm = name(h["author"])
+        if nm not in avatar_names:
+            avatar_names.append(nm)
+    return _page(stories, stats, g, t, lang, credit_url, logo_svg, avatar_names)
 
 
-def _page(stories, stats, g, t, lang, credit_url):
+def _page(stories, stats, g, t, lang, credit_url, logo_svg=None, avatar_names=()):
     css = (ASSETS / "style.css").read_text(encoding="utf-8")
     js = (ASSETS / "player.js").read_text(encoding="utf-8")
     labels = json.dumps({"card": t["card"], "pause": t["pause"], "play": t["play"]}, ensure_ascii=False)
@@ -291,8 +335,7 @@ def _page(stories, stats, g, t, lang, credit_url):
     templates = "".join(
         f'<template id="story-{E(sid)}" data-title="{E(title)}">{"".join(cards)}</template>' for sid, title, _, cards in stories
     )
-    credit = (f'{E(t["made"])} → <a href="{E(credit_url)}" target="_blank" rel="noopener">'
-              f'{E(credit_url.replace("https://", ""))}</a>')
+    credit = _credit_html(t, credit_url, list(avatar_names), logo_svg)
     year = stats["year"]
     intro = t["intro"].format(total=_num(stats["total"], lang), people=stats["people"])
     return f"""<!doctype html>

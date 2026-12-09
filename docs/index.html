@@ -63,8 +63,22 @@ button { font: inherit; color: inherit; }
 .tile-name { font: 900 clamp(22px, 5vw, 30px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .grid.solo .tile-name { font-size: clamp(30px, 8vw, 52px); }
 .tile-sub { margin-top: 8px; font-size: 13px; line-height: 1.25; opacity: .85; }
-.credit { margin: 48px 0 8px; font-size: 13px; color: var(--muted); text-align: center; }
+.credit {
+  margin: 48px 0 8px; font-size: 13px; color: var(--muted); text-align: center;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
 .credit a { color: inherit; }
+.credit .brand { flex: none; display: inline-grid; place-items: center; }
+.credit .brand svg { width: 17px; height: 17px; }
+.credit .brand-heart { fill: #ff5a4e; }
+.avatars { display: inline-flex; padding-left: 7px; }
+.avatar {
+  width: 27px; height: 27px; margin-left: -8px; border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center; border: 2px solid var(--ink);
+  font: 800 10px/1 var(--body); color: #0b0b0e; letter-spacing: .02em;
+}
+.avatar:first-child { margin-left: 0; }
+.avatar.more { background: #2a2a35; color: var(--paper); }
 
 /* ---------- temas de color ---------- */
 .t-coral  { --bg: #ff5a4e; --fg: #1d0907; --b1: #ffb020; --b2: #ff2d87; --b3: #ffd6a0; }
@@ -212,7 +226,7 @@ ul.pts.awards li b { font-size: 5cqw; }
   <div class="grid solo"><button class="tile t-coral" data-story="grupo" aria-label="Los del Trastero: La historia del grupo"><span class="tile-name">Los del Trastero</span><span class="tile-sub">La historia del grupo</span></button></div>
   <h2>Cada persona</h2>
   <div class="grid"><button class="tile t-violet" data-story="txema" aria-label="Txema: El calendario de chistes"><span class="tile-name">Txema</span><span class="tile-sub">El calendario de chistes</span></button><button class="tile t-lime" data-story="nerea" aria-label="Nerea: La que lo tiene todo en un Excel"><span class="tile-name">Nerea</span><span class="tile-sub">La que lo tiene todo en un Excel</span></button><button class="tile t-night" data-story="maite" aria-label="Maite: La madre de Gertrudis"><span class="tile-name">Maite</span><span class="tile-sub">La madre de Gertrudis</span></button><button class="tile t-pink" data-story="iker" aria-label="Iker: El que siempre está saliendo"><span class="tile-name">Iker</span><span class="tile-sub">El que siempre está saliendo</span></button><button class="tile t-forest" data-story="dani" aria-label="Dani: El teórico de las 3 de la mañana"><span class="tile-name">Dani</span><span class="tile-sub">El teórico de las 3 de la mañana</span></button><button class="tile t-sun" data-story="oihane" aria-label="Oihane: La risa del grupo"><span class="tile-name">Oihane</span><span class="tile-sub">La risa del grupo</span></button><button class="tile t-coral" data-story="lucia" aria-label="Lucía: La que ya ha corrido"><span class="tile-name">Lucía</span><span class="tile-sub">La que ya ha corrido</span></button></div>
-  <p class="credit">Hecho con Rebobinado → <a href="https://github.com/jaet32/rebobinado" target="_blank" rel="noopener">github.com/jaet32/rebobinado</a></p>
+  <p class="credit"><span class="brand"><svg class="brand-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span>Hecho con Rebobinado</span> → <a href="https://github.com/jaet32/rebobinado" target="_blank" rel="noopener">github.com/jaet32/rebobinado</a> <span class="avatars"><span class="avatar" style="background:#ff8fcf" title="Txema">TX</span><span class="avatar" style="background:#23d18b" title="Nerea">NE</span><span class="avatar" style="background:#ff5a4e" title="Maite">MA</span><span class="avatar" style="background:#23d18b" title="Iker">IK</span><span class="avatar" style="background:#22d3ee" title="Dani">DA</span><span class="avatar more" title="+2 personas más">+2</span></span></p>
 </main>
 <div id="player" class="player" role="dialog" aria-modal="true" aria-label="Los del Trastero" tabindex="-1" hidden>
   <div class="frame">
@@ -225,7 +239,7 @@ ul.pts.awards li b { font-size: 5cqw; }
     <div class="stage"></div>
     <button class="tap prev" type="button" aria-label="Anterior"></button>
     <button class="tap next" type="button" aria-label="Siguiente"></button>
-    <p class="made">Hecho con Rebobinado → <a href="https://github.com/jaet32/rebobinado" target="_blank" rel="noopener">github.com/jaet32/rebobinado</a></p>
+    <p class="made"><span class="brand"><svg class="brand-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span>Hecho con Rebobinado</span> → <a href="https://github.com/jaet32/rebobinado" target="_blank" rel="noopener">github.com/jaet32/rebobinado</a> <span class="avatars"><span class="avatar" style="background:#ff8fcf" title="Txema">TX</span><span class="avatar" style="background:#23d18b" title="Nerea">NE</span><span class="avatar" style="background:#ff5a4e" title="Maite">MA</span><span class="avatar" style="background:#23d18b" title="Iker">IK</span><span class="avatar" style="background:#22d3ee" title="Dani">DA</span><span class="avatar more" title="+2 personas más">+2</span></span></p>
     <p class="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
   </div>
 </div>

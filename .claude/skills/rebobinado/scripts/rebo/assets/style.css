@@ -55,8 +55,22 @@ button { font: inherit; color: inherit; }
 .tile-name { font: 900 clamp(22px, 5vw, 30px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .grid.solo .tile-name { font-size: clamp(30px, 8vw, 52px); }
 .tile-sub { margin-top: 8px; font-size: 13px; line-height: 1.25; opacity: .85; }
-.credit { margin: 48px 0 8px; font-size: 13px; color: var(--muted); text-align: center; }
+.credit {
+  margin: 48px 0 8px; font-size: 13px; color: var(--muted); text-align: center;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
 .credit a { color: inherit; }
+.credit .brand { flex: none; display: inline-grid; place-items: center; }
+.credit .brand svg { width: 17px; height: 17px; }
+.credit .brand-heart { fill: #ff5a4e; }
+.avatars { display: inline-flex; padding-left: 7px; }
+.avatar {
+  width: 27px; height: 27px; margin-left: -8px; border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center; border: 2px solid var(--ink);
+  font: 800 10px/1 var(--body); color: #0b0b0e; letter-spacing: .02em;
+}
+.avatar:first-child { margin-left: 0; }
+.avatar.more { background: #2a2a35; color: var(--paper); }
 
 /* ---------- temas de color ---------- */
 .t-coral  { --bg: #ff5a4e; --fg: #1d0907; --b1: #ffb020; --b2: #ff2d87; --b3: #ffd6a0; }

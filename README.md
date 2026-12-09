@@ -153,8 +153,10 @@ historia se puede enlazar directamente (`pagina.html#grupo`, `pagina.html#ana`).
 Toca a la derecha para avanzar, a la izquierda para volver y mantén pulsado para pausar.
 Con teclado: ← →, espacio y Esc. Respeta `prefers-reduced-motion`.
 
-Al pie aparece «Hecho con Rebobinado → enlace». Para cambiar el enlace:
+Al pie aparece «Hecho con Rebobinado → enlace» junto a los avatares de los participantes del
+chat (iniciales, sin recursos externos). Para cambiar el enlace:
 `--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
+Para usar el logo de la plataforma en lugar del corazón: `--logo logo.svg` (SVG limpio, sin `<script>`).
 
 ¿Quieres cambiar algún texto? Edita `humor.json` y vuelve a ejecutar `build`.
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)

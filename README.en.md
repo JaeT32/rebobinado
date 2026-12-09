@@ -154,8 +154,10 @@ story has its own link (`page.html#group`, `page.html#ann`).
 Tap right to go forward, left to go back, and hold to pause. Keyboard: ← →, space, Esc.
 `prefers-reduced-motion` is respected.
 
-The footer reads "Made with Rebobinado → link". Change the link with
+The footer reads "Made with Rebobinado → link" next to avatars of the chat participants
+(initials, no external resources). Change the link with
 `--credit-url https://…` or the `REBOBINADO_URL` environment variable.
+Use the platform logo instead of the heart with `--logo logo.svg` (clean SVG, no `<script>`).
 
 ## Privacy
 
