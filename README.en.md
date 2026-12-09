@@ -168,6 +168,37 @@ from [`brand/`](brand/), embedded inline). Change the link with
 Use a different logo instead of the isotipo with `--logo logo.svg` (clean SVG, no `<script>`).
 The full visual identity (palette, typography, tokens) lives in [`DESIGN.md`](DESIGN.md).
 
+Here is how the footer looks now, with real screenshots from the demo:
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Footer before" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Redesigned footer with participant avatars" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Footer with the brand kit isotipo" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Before</sub></td>
+    <td align="center"><sub>Redesign: participant avatars</sub></td>
+    <td align="center"><sub>With the brand kit: official isotipo</sub></td>
+  </tr>
+</table>
+
+The rest of the page is unchanged (the cover is identical) and in the player only the
+«.made» footer changes, now carrying the isotipo:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/img/reproductor-antes.png" alt="Player before the brand kit" width="200"></td>
+    <td align="center" width="50%"><img src="docs/img/reproductor-despues.png" alt="Player with the brand kit" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Player: before</sub></td>
+    <td align="center"><sub>Player: with the brand kit</sub></td>
+  </tr>
+</table>
+
+Full cover screenshot: [docs/img/portada.png](docs/img/portada.png).
+
 ## Privacy
 
 - **Analysis is local.** Parsing, statistics and the page are produced by Python on your

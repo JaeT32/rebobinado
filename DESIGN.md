@@ -214,7 +214,7 @@ Ver `@preview/index.html#components` y `@design/tokens.css`. El HTML de muestra 
 - **Reproductor:** tarjeta activa, progreso por segmentos, anterior/siguiente, pausa y cerrar; botones reales con nombres accesibles, foco visible y retorno al disparador al cerrar. No depender solo del gesto táctil. Sonido solo si se implementa.
 - **Botones y chips:** acción primaria lima, secundaria carbón con borde, deshabilitado legible; foco con contorno de 3 px y separación. No simular controles inexistentes en la app.
 - **Gráficos:** línea de base común, etiquetas con espacio reservado, valores y unidades claros; texto o resumen equivalente accesible. No usar solo color para comunicar datos.
-- **Firma:** usar el lockup horizontal pequeño o texto «Hecho con Rebobinado», sin competir con el contenido. Para README claro/oscuro usar las variantes correspondientes.
+- **Firma:** usar el lockup horizontal pequeño o texto «Hecho con Rebobinado», sin competir con el contenido. Para README claro/oscuro usar las variantes correspondientes. Estado actual en la web generada: [pie antes](docs/img/footer/footer-antes.png) → [pie con avatares](docs/img/footer/footer-despues.png) → [pie con isotipo](docs/img/footer/footer-despues-marca.png).
 
 ## Do's and Don'ts
 

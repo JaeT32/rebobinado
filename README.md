@@ -167,6 +167,37 @@ chat (iniciales, sin recursos externos). El pie lleva el isotipo oficial de la m
 Para usar otro logo en lugar del isotipo: `--logo logo.svg` (SVG limpio, sin `<script>`).
 La identidad visual completa (paleta, tipografía, tokens) está en [`DESIGN.md`](DESIGN.md).
 
+Así ha quedado el pie, con capturas reales del demo:
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Pie de página antes" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Pie rediseñado con avatares de participantes" width="240"></td>
+    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Pie con el isotipo del kit de marca" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Antes</sub></td>
+    <td align="center"><sub>Rediseño: avatares de participantes</sub></td>
+    <td align="center"><sub>Con el kit de marca: isotipo oficial</sub></td>
+  </tr>
+</table>
+
+El resto de la web se conserva (la portada es idéntica) y en el reproductor solo cambia el
+pie «.made», que incorpora el isotipo:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/img/reproductor-antes.png" alt="Reproductor antes del kit de marca" width="200"></td>
+    <td align="center" width="50%"><img src="docs/img/reproductor-despues.png" alt="Reproductor con el kit de marca" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Reproductor: antes</sub></td>
+    <td align="center"><sub>Reproductor: con el kit de marca</sub></td>
+  </tr>
+</table>
+
+Captura completa de la portada: [docs/img/portada.png](docs/img/portada.png).
+
 ¿Quieres cambiar algún texto? Edita `humor.json` y vuelve a ejecutar `build`.
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)
 y en [`esquema-humor.json`](.claude/skills/rebobinado/esquema-humor.json).
