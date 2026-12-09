@@ -27,18 +27,11 @@ Después usa el `.zip` como entrada de rebobinado, por ejemplo:
 - Pasos verificados en diciembre de 2026. WhatsApp Web cambia la interfaz a menudo; si
   no ves **Exportar chat**, comprueba la
   [ayuda de WhatsApp](https://faq.whatsapp.com/whatsapp-web) o exporta desde el móvil.
-- La exportación desde WhatsApp Web incluye los archivos multimedia por defecto, así que
-  el `.zip` puede ser más grande que uno exportado desde el móvil «sin archivos
-  multimedia». rebobinado solo lee el `chat.txt` de dentro, así que el tamaño no afecta
-  al resultado ni a lo que se le pasa al agente de IA.
-- Si prefieres un `.zip` más pequeño, exporta desde el móvil con **Sin archivos
-  multimedia** (ver el README).
-- El chat se queda en tu ordenador: nunca sale de él salvo la muestra anonimizada que
-  rebobinado pasa al agente para generar el humor.
-
-## ¿Y si lo hace un agente con navegador?
-
-Si tu agente de IA tiene herramientas de navegador (extensión de Copilot Browser,
-Playwright MCP, chrome-devtools MCP…), puede hacer esta exportación por ti. Hay un
-prompt listo para eso en
-[`export-con-agente-navegador.md`](export-con-agente-navegador.md).
+- rebobinado solo lee el `chat.txt` de dentro del `.zip` (ignora `chat.md` y los
+  adjuntos), así que el tamaño del `.zip` no afecta al resultado ni a lo que se le
+  pasa al agente de IA. Si prefieres un `.zip` más pequeño, exporta desde el móvil
+  con **Sin archivos multimedia** (ver el README).
+- El chat se queda en tu ordenador: nunca sale de él salvo la muestra recortada, sin
+  teléfonos, correos ni enlaces, que rebobinado pasa al agente para generar el humor.
+- El parseo de este formato está cubierto por los tests con fixtures inventadas que
+  reproducen la estructura del `.zip` (`tests/fixtures/web_es.txt` y `web_en.txt`).
