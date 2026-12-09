@@ -153,6 +153,17 @@ Tap right to go forward, left to go back, and hold to pause. Keyboard: ← →, 
 The footer reads "Made with Rebobinado → link". Change the link with
 `--credit-url https://…` or the `REBOBINADO_URL` environment variable.
 
+**Want to share it over WhatsApp?** An HTML file is hard to follow there, so you can
+turn the stories into videos (one MP4 per story, vertical, ~1 MB each):
+
+```bash
+node .claude/skills/rebobinado/scripts/make_video.mjs out/rebobinado-2026.html --out out/videos
+```
+
+Needs Node ≥ 22, Chrome and ffmpeg (set `CHROME=` and `FFMPEG=` if they are not on
+PATH). Each card lasts ~5 s (`--segundos N`); `--story ID` limits which stories
+are converted. The videos carry the group's jokes: share them with the group only.
+
 ## Privacy
 
 - **Analysis is local.** Parsing, statistics and the page are produced by Python on your
@@ -201,6 +212,7 @@ optionally, for the headless Chrome check.
 tests/run.sh                                 # Python tests + headless Chrome check
 python3 -m unittest discover -s tests        # Python only
 node tests/browser_check.mjs docs/index.html --shots /tmp/shots   # Node ≥ 22 + Chrome
+node .claude/skills/rebobinado/scripts/make_video.mjs docs/index.html --out /tmp/videos  # + ffmpeg
 examples/regenerar-demo.sh                   # rebuilds the made-up chat and docs/index.html
 ```
 

@@ -88,7 +88,22 @@ python3 SKILL_DIR/scripts/rebobinado.py build --out "<carpeta>"
 Crea `<carpeta>/rebobinado-<año>.html`: un único fichero que funciona sin conexión.
 Dale al usuario la ruta y ofrécele abrirlo (`xdg-open`, `open` o `start`).
 
-### 7. Cierra
+### 7. Opcional: vídeos para WhatsApp
+
+Un HTML no se entiende enviado por WhatsApp. Si el usuario lo quiere compartir por
+ahí, ofrece convertirlo a MP4 (uno por historia, vertical, ~1 MB cada uno):
+
+```bash
+node SKILL_DIR/scripts/make_video.mjs "<carpeta>/rebobinado-<año>.html" --out "<carpeta>/videos"
+```
+
+Necesita Node ≥ 22, Chrome y ffmpeg (sin paquetes de Node; usa `CHROME=` y `FFMPEG=`
+si los binarios no están en el PATH). Opciones: `--segundos N` (duración de cada
+tarjeta, por defecto 5), `--story ID` (una sola historia, repetible) y `--alto N`
+(píxeles de alto, por defecto 1280). Explica que los vídeos llevan las frases del
+grupo: compartir solo con el grupo.
+
+### 8. Cierra
 
 Recuérdale al usuario que la página contiene frases del grupo: que la comparta solo
 con el grupo, y que puede borrar la carpeta de trabajo (`stats.json` y `muestra.txt`)

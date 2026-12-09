@@ -155,6 +155,17 @@ Al pie aparece «Hecho con Rebobinado → enlace». Para cambiar el enlace:
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)
 y en [`esquema-humor.json`](.claude/skills/rebobinado/esquema-humor.json).
 
+**¿Quieres enviarlo por WhatsApp?** Un HTML ahí no se entiende. Puedes convertir las
+historias en vídeos (un MP4 por historia, vertical, ~1 MB cada uno):
+
+```bash
+node .claude/skills/rebobinado/scripts/make_video.mjs salida/rebobinado-2026.html --out salida/videos
+```
+
+Necesita Node ≥ 22, Chrome y ffmpeg (usa `CHROME=` y `FFMPEG=` si no están en el PATH).
+Cada tarjeta dura unos 5 s (`--segundos N`) y puedes limitar historias con `--story ID`.
+Los vídeos llevan las frases del grupo: compártelos solo con el grupo.
+
 ## Privacidad
 
 - **El análisis es local.** Leer el chat, las estadísticas y la página se hacen con
@@ -206,12 +217,14 @@ Chrome headless.
 tests/run.sh                                 # tests de Python + verificación en Chrome headless
 python3 -m unittest discover -s tests        # solo Python
 node tests/browser_check.mjs docs/index.html --shots /tmp/capturas   # Node ≥ 22 + Chrome
+node .claude/skills/rebobinado/scripts/make_video.mjs docs/index.html --out /tmp/videos  # + ffmpeg
 examples/regenerar-demo.sh                   # regenera el chat inventado y docs/index.html
 ```
 
 - `.claude/skills/rebobinado/`: la skill (autocontenida: `SKILL.md`, `instrucciones.md`,
   `esquema-humor.json` y `scripts/`).
   - `scripts/rebobinado.py`: CLI (`prepare`, `stats`, `sample`, `validate`, `build`).
+  - `scripts/make_video.mjs`: historias → vídeos MP4 (Chrome + ffmpeg, sin paquetes de Node).
   - `scripts/rebo/`: parser, estadísticas, muestra, humor, render, agentes y lanzador.
   - `scripts/rebo/assets/`: CSS y JS de la página (se incrustan al generar).
 - `rebobinado`: el lanzador local.
