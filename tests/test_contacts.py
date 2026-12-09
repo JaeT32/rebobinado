@@ -1,18 +1,16 @@
 """Contactos sin nombre: el número de teléfono de un autor no debe salir nunca del ordenador."""
 import contextlib
 import io
-import json
 import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import helpers  # noqa: F401
-from helpers import FIXTURES, SCRIPTS
+from helpers import FIXTURES, SCRIPTS, fake_bin, load_json, run_main
 from rebo import launcher
 from rebo.contacts import anonymize, is_phone, load_chat, phone_pattern, unnamed_notice
 from rebo.parser import parse_text
-from test_agents import fake_bin, run_main
 
 import importlib.util
 
@@ -123,7 +121,7 @@ class NoPhoneLeaves(unittest.TestCase):
                 label = "Contacto" if lang == "es" else "Contact"
                 self.assertIn(f"{label} 1", out)
                 self.assertIn("--alias", out)
-                stats = json.loads((Path(d) / "stats.json").read_text(encoding="utf-8"))
+                stats = load_json(Path(d) / "stats.json")
                 self.assertIn(f"{label} 1", [p["name"] for p in stats["persons"]])
                 code, built = quiet(cli.main, ["build", "--out", d, "--html", str(Path(d) / "p.html")])
                 self.assertEqual(code, 0, built)
@@ -142,13 +140,13 @@ class NoPhoneLeaves(unittest.TestCase):
         # Agente falso que lee stats.json y pone un premio al primer contacto sin nombre.
         agent = """
 import json, sys
-s = json.load(open("stats.json"))
+s = json.load(open("stats.json", encoding="utf-8"))
 who = [p["name"] for p in s["persons"]]
 json.dump({"version": 1, "lang": s["lang"], "group": {"title": "Grupo de prueba",
            "awards": [{"title": "Premio al misterio", "winner": who[0]}]},
            "people": [{"author": w, "character": "Personaje de " + w} for w in who]},
-          open("humor.json", "w"), ensure_ascii=False)
-open("prompt.txt", "w").write(max(sys.argv, key=len))
+          open("humor.json", "w", encoding="utf-8"), ensure_ascii=False)
+open("prompt.txt", "w", encoding="utf-8").write(max(sys.argv, key=len))
 """
         for name, (lang, phones) in CASES.items():
             with self.subTest(name), TemporaryDirectory() as d:
@@ -174,7 +172,7 @@ open("prompt.txt", "w").write(max(sys.argv, key=len))
                                   "--alias", "Contacto 1=Ainara", "--alias", "Contacto 2=Iker", "--out", str(o)], d)
             self.assertEqual(code, 0, out)
             self.assertNotIn("sin nombre", out)
-            names = [p["name"] for p in json.loads((o / "stats.json").read_text())["persons"]]
+            names = [p["name"] for p in load_json(o / "stats.json")["persons"]]
             self.assertEqual(names, ["Ainara", "Ana Ruiz", "Iker"])
 
 

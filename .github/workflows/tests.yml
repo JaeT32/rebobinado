@@ -30,6 +30,17 @@ jobs:
       - name: Tests unitarios
         run: python -m unittest discover -s tests -v
 
+  python-windows:
+    name: Python 3.13 (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Tests unitarios
+        run: python -m unittest discover -s tests -v
+
   browser:
     name: Navegador (Chrome headless)
     runs-on: ubuntu-latest
