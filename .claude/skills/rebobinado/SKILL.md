@@ -21,11 +21,6 @@ Si el usuario no ha dado la ruta, pídesela. Si no sabe exportarlo, explícaselo
 - **Android**: abre el grupo → ⋮ → Más → Exportar chat → **Sin archivos multimedia**.
 - **iPhone**: abre el grupo → toca el nombre del grupo → Exportar chat → **Sin archivos multimedia**.
 
-Si tienes herramientas de navegador (extensión de navegador del agente, Playwright MCP,
-chrome-devtools MCP…), puedes exportar tú mismo desde WhatsApp Web con el prompt de
-`docs/export-con-agente-navegador.md` (raíz del repo). Si no las tienes, pide al usuario
-la exportación manual con los pasos de arriba.
-
 Vale el `.zip` tal cual o el `.txt` de dentro.
 
 ### 2. Estadísticas (local, sin leer mensajes)
