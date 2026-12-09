@@ -28,6 +28,14 @@ SKILL_DIR = Path(__file__).resolve().parents[2]
 SCRIPTS = SKILL_DIR / "scripts"
 INSTRUCTIONS = SKILL_DIR / "instrucciones.md"
 
+# Consolas Windows (cp1252) no pueden imprimir «→» y friends: no dejar que un print tumbe el lanzador.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(errors="replace")
+        except Exception:
+            pass
+
 EXPORT_HELP = """\
 Rebobinado necesita el chat exportado de WhatsApp (.zip o .txt).
 
@@ -38,7 +46,7 @@ Guárdalo o envíatelo al ordenador y luego:
 
   ./rebobinado "Chat de WhatsApp con Mi grupo.zip"
 
-Opciones: --agent claude|codex|opencode|agy  --yes  --year 2025  --out carpeta
+Opciones: --agent claude|codex|opencode|agy|copilot  --yes  --year 2025  --out carpeta
 Más ayuda: ./rebobinado --help
 """
 
@@ -182,10 +190,14 @@ def run_agent(agent, binary: str, workdir: Path, fix_errors=None, timeout: int =
             fh.flush()
             out = open(answer, "w", encoding="utf-8") if agent.answer_on_stdout else fh
             try:
+                # encoding="utf-8": en Windows subprocess usa la codepage del locale (cp1252) para el
+                # stdin y el prompt (con «→», acentos…) revienta el hilo de escritura: el agente se queda
+                # esperando para siempre hasta el timeout.
                 code = subprocess.run(cmd, cwd=workdir, env=env, timeout=timeout, stdout=out,
                                       stderr=subprocess.STDOUT if out is fh else fh,
                                       input=prompt if via_stdin else None,
-                                      stdin=None if via_stdin else subprocess.DEVNULL, text=True).returncode
+                                      stdin=None if via_stdin else subprocess.DEVNULL, text=True,
+                                      encoding="utf-8").returncode
             finally:
                 if out is not fh:
                     out.close()

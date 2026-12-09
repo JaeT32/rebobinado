@@ -88,6 +88,7 @@ El alias se puede usar también en `--exclude "Contacto 2"`. Con la skill, díse
 | Codex CLI | `codex` | `codex exec --sandbox read-only … -o respuesta -`: no toca ficheros; recibe estadísticas y muestra por stdin y responde con el JSON | Probado de punta a punta |
 | OpenCode | `opencode` | `opencode run --dir …` con permisos por `OPENCODE_CONFIG_CONTENT`: editar sí; shell, web y carpetas externas, no | Probado de punta a punta |
 | Antigravity CLI | `agy` | `agy --settings '{…deny…}' --output-format text -p "<prompt>"`: ficheros, comandos y MCP denegados solo para esa sesión; recibe estadísticas y muestra en el prompt y responde con el JSON | Probado de punta a punta |
+| GitHub Copilot CLI | `copilot` | `copilot` con el prompt por stdin y la respuesta por stdout: deniega en limpio shell, ficheros, web y memoria (`--deny-tool` explícito, que gana sobre cualquier permiso), sin MCP integrados, sin instrucciones personalizadas ni plugins, y neutralizando permisos heredados del entorno; recibe estadísticas y muestra en el prompt y responde con el JSON | Probado de punta a punta con la CLI 1.0.123-2 (stdin y `--deny-tool` verificados en esa versión) |
 
 Solo aparecen los agentes que se han probado de principio a fin. Si usas otro, abre una
 *issue* o un PR con la prueba.

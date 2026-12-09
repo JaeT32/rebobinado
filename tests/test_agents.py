@@ -50,6 +50,20 @@ open("prompt-recibido.txt", "w").write(sys.argv[-1])
 sys.stderr.write("aviso de la CLI\\n")
 print("Hecho:\\n" + open({str(EXAMPLE_HUMOR)!r}).read())
 """
+# Agente falso como copilot: prompt por stdin, respuesta por stdout (--silent) y comprueba
+# que la llamada trae las reglas de denegación explícitas.
+COPILOT_ANSWER = f"""
+import sys
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+argv = sys.argv[1:]
+assert argv[0] == "--disable-builtin-mcps", argv
+assert "--deny-tool" in argv and "--silent" in argv, argv
+prompt = sys.stdin.read()
+open("prompt-recibido.txt", "w", encoding="utf-8").write(prompt)
+sys.stderr.write("aviso de la CLI\\n")
+print("Aquí lo tienes:\\n" + open({str(EXAMPLE_HUMOR)!r}, encoding="utf-8").read())
+"""
 # Agente falso que primero escribe un humor con un error y, al pedirle la corrección, lo arregla.
 FIXES_ON_RETRY = f"""
 import json, os, sys
@@ -95,7 +109,8 @@ class Detection(unittest.TestCase):
             self.assertEqual(detect(path=d), [])
 
     def test_only_tested_agents_are_shipped(self):
-        self.assertEqual([a.id for a in AGENTS], ["claude", "codex", "opencode", "agy"])
+        self.assertEqual([a.id for a in AGENTS],
+                         ["claude", "codex", "opencode", "agy", "copilot"])
         self.assertTrue(all(a.tested for a in AGENTS))
         with TemporaryDirectory() as d:
             for name in ("gemini", "cursor-agent"):
@@ -142,6 +157,21 @@ class Commands(unittest.TestCase):
         for rule in ("command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "mcp(*)"):
             self.assertIn(rule, deny)
         self.assertTrue(a.inline and a.answer_on_stdout and not a.stdin_prompt)
+
+    def test_copilot_prompt_on_stdin_answer_on_stdout(self):
+        a = by_id("copilot")
+        c = self.cmd("copilot")
+        self.assertEqual(c[0], "copilot")  # el prompt NO va en los argumentos: entra por stdin
+        self.assertIn("--disable-builtin-mcps", c)
+        self.assertIn("--no-custom-instructions", c)
+        self.assertIn("--silent", c)
+        deny = c[c.index("--deny-tool") + 1:]
+        self.assertEqual(deny[-5:], ["shell", "write", "read", "url", "memory"])
+        self.assertTrue(a.inline and a.stdin_prompt and a.answer_on_stdout)
+        # el entorno heredado no puede reactivar permisos ni plugins del usuario
+        self.assertEqual(a.env["COPILOT_ALLOW_ALL"], "false")
+        self.assertEqual(a.env["COPILOT_ASSISTED_APPROVAL"], "false")
+        self.assertEqual(a.env["COPILOT_PLUGIN_DIR_ONLY"], "1")
 
     def test_opencode_run_with_permissions(self):
         a = by_id("opencode")
@@ -276,6 +306,25 @@ class Launcher(unittest.TestCase):
             self.assertIn("aviso de la CLI", (o / "agente.log").read_text())  # stderr, al registro
             self.assertEqual(json.loads((o / "humor.json").read_text())["group"]["title"], "Los del Trastero")
             self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text())
+
+    def test_copilot_inline_stdin_stdout_run(self):
+        with TemporaryDirectory() as d:
+            fake_bin(Path(d), "copilot", COPILOT_ANSWER)
+            o = Path(d) / "o"
+            code, out = run_main([str(EXAMPLE_CHAT), "--agent", "copilot", "--yes",
+                                  "--out", str(o), "--no-open"], d)
+            self.assertEqual(code, 0, out)
+            prompt = (o / "prompt-recibido.txt").read_text(encoding="utf-8")
+            self.assertIn("RESPONDE ÚNICAMENTE", prompt)
+            self.assertIn("# muestra.txt", prompt)
+            self.assertIn("Gertrudis", prompt)
+            self.assertIn("Cómo escribir el humor de Rebobinado", prompt)
+            self.assertIn("→", prompt)  # «→» no existe en cp1252: regresión del stdin en Windows
+            self.assertNotIn(str(EXAMPLE_CHAT), prompt)  # el chat original no se pasa
+            humor = json.loads((o / "humor.json").read_text(encoding="utf-8"))
+            self.assertEqual(humor["group"]["title"], "Los del Trastero")
+            self.assertIn("aviso de la CLI", (o / "agente.log").read_text(encoding="utf-8"))
+            self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text(encoding="utf-8"))
 
     def test_argument_prompt_is_trimmed_to_fit(self):
         with TemporaryDirectory() as d:
