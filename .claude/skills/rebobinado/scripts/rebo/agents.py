@@ -76,11 +76,24 @@ def _agy(b, prompt, workdir):
             "--output-format", "text", "-p", prompt]
 
 
+# El modo no interactivo de copilot deniega por defecto lo que necesitaría confirmación,
+# pero eso no cubre permisos persistidos del usuario (~/.copilot), variables de entorno
+# heredadas (COPILOT_ALLOW_ALL) ni plugins. Por eso: reglas --deny-tool explícitas (ganan
+# sobre cualquier allow, incluso --allow-all), MCP integrados desactivados, sin instrucciones
+# personalizadas (AGENTS.md) ni plugins del usuario, y estas variables neutralizadas.
+COPILOT_ENV = {
+    "COPILOT_ALLOW_ALL": "false",        # ni permisos heredados del entorno ni confianza de carpeta
+    "COPILOT_ASSISTED_APPROVAL": "false",  # sin juez probabilístico que apruebe herramientas
+    "COPILOT_PLUGIN_DIR_ONLY": "1",      # no cargar plugins del usuario
+}
+
+
 def _copilot(b, prompt, workdir):
-    # Modo en línea sin argumentos: el prompt entra por stdin y la respuesta por stdout.
-    # El modo no interactivo no puede pedir confirmación, así que deniega automáticamente
-    # cualquier petición de herramienta (shell, ficheros, web): el modelo solo ve lo del prompt.
-    return [b]
+    # Modo en línea: el prompt entra por stdin y la respuesta por stdout (--silent).
+    # Deniega en limpio shell, ficheros (leer y escribir), web y memoria; el modelo
+    # solo ve lo que hay en el prompt. --deny-tool es variádico: va al final.
+    return [b, "--disable-builtin-mcps", "--no-custom-instructions", "--no-ask-user", "--silent",
+            "--deny-tool", "shell", "write", "read", "url", "memory"]
 
 
 OPENCODE_PERMISSIONS = json.dumps({
@@ -101,9 +114,11 @@ AGENTS: list[Agent] = [
           permissions="sin ficheros, comandos ni MCP (denegados en ajustes de sesión): recibe la muestra en el "
                       "prompt y responde con el JSON. Su búsqueda web no se puede desactivar; el prompt la prohíbe"),
     Agent("copilot", "GitHub Copilot CLI", "copilot", True, _copilot, inline=True,
-          answer_on_stdout=True,
-          permissions="modo no interactivo: deniega automáticamente cualquier herramienta (shell, ficheros, web); "
-                      "recibe la muestra en el prompt por stdin y responde con el JSON por stdout"),
+          answer_on_stdout=True, env=COPILOT_ENV,
+          permissions="deniega en limpio shell, ficheros, web y memoria (reglas --deny-tool explícitas), sin "
+                      "MCP integrados, sin instrucciones personalizadas ni plugins del usuario y neutralizando "
+                      "permisos heredados del entorno; recibe la muestra en el prompt por stdin y responde "
+                      "con el JSON por stdout"),
 ]
 
 
