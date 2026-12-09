@@ -1,5 +1,12 @@
 # Rebobinado
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/horizontal-color-dark.svg">
+    <img src="brand/logos/horizontal-color-light.svg" alt="Rebobinado" width="320">
+  </picture>
+</p>
+
 **El año de tu grupo de chat, contado con humor.** Rebobinado convierte la exportación
 de un chat de grupo de WhatsApp en una página web con historias verticales, como las de
 las apps de música a final de año: una historia del grupo y otra para cada persona, con
@@ -154,9 +161,11 @@ Toca a la derecha para avanzar, a la izquierda para volver y mantén pulsado par
 Con teclado: ← →, espacio y Esc. Respeta `prefers-reduced-motion`.
 
 Al pie aparece «Hecho con Rebobinado → enlace» junto a los avatares de los participantes del
-chat (iniciales, sin recursos externos). Para cambiar el enlace:
+chat (iniciales, sin recursos externos). El pie lleva el isotipo oficial de la marca
+(el «R» multicolor de [`brand/`](brand/), incrustado en línea). Para cambiar el enlace:
 `--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
-Para usar el logo de la plataforma en lugar del corazón: `--logo logo.svg` (SVG limpio, sin `<script>`).
+Para usar otro logo en lugar del isotipo: `--logo logo.svg` (SVG limpio, sin `<script>`).
+La identidad visual completa (paleta, tipografía, tokens) está en [`DESIGN.md`](DESIGN.md).
 
 ¿Quieres cambiar algún texto? Edita `humor.json` y vuelve a ejecutar `build`.
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)

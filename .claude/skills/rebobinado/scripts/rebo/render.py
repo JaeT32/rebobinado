@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -12,11 +13,10 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 DEFAULT_CREDIT_URL = "https://github.com/jaet32/rebobinado"
 THEMES = ["coral", "violet", "lime", "night", "pink", "forest", "sun"]
 MAX_AVATARS = 5
-AVATAR_COLORS = ["#ff5a4e", "#ffb020", "#c6f432", "#23d18b", "#22d3ee", "#8b5cf6", "#ec4899", "#ff8fcf"]
-HEART_SVG = ('<svg class="brand-heart" viewBox="0 0 24 24" aria-hidden="true">'
-             '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3'
-             'c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5'
-             'c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>')
+# Colores expresivos de la marca (Brand Kit v1.0, ver DESIGN.md en la raíz)
+AVATAR_COLORS = ["#FF3FA5", "#FF7A2F", "#FFD600", "#D6FF3F", "#39F98A", "#2AD4FF", "#7B5CFF", "#FF72B8"]
+# Isotipo oficial de la marca, incrustado en línea para mantener la página autocontenida
+ISOTIPO_SVG = (ASSETS / "isotipo-color.svg").read_text(encoding="utf-8").strip()
 E = html.escape
 
 T = {
@@ -184,8 +184,16 @@ def _avatars_html(names: list[str]) -> str:
     return f'<span class="avatars">{"".join(out)}</span>'
 
 
-def _credit_html(t, credit_url: str, avatar_names: list[str], logo_svg: str | None = None) -> str:
-    brand = f'<span class="brand">{logo_svg or HEART_SVG}</span>'
+def _unique_ids(svg: str, uid: str) -> str:
+    """Prefija los id del SVG para que dos copias en la misma página no colisionen."""
+    for i in sorted(set(re.findall(r'id="([^"]+)"', svg)), key=len, reverse=True):
+        svg = svg.replace(f'id="{i}"', f'id="{i}-{uid}"').replace(f'#{i})', f'#{i}-{uid})')
+    return svg
+
+
+def _credit_html(t, credit_url: str, avatar_names: list[str], logo_svg: str | None = None,
+                 uid: str = "a") -> str:
+    brand = f'<span class="brand">{_unique_ids(logo_svg or ISOTIPO_SVG, uid)}</span>'
     link = (f'<a href="{E(credit_url)}" target="_blank" rel="noopener">'
             f'{E(credit_url.replace("https://", ""))}</a>')
     return f'{brand}<span>{E(t["made"])}</span> → {link} {_avatars_html(avatar_names)}'
@@ -335,7 +343,8 @@ def _page(stories, stats, g, t, lang, credit_url, logo_svg=None, avatar_names=()
     templates = "".join(
         f'<template id="story-{E(sid)}" data-title="{E(title)}">{"".join(cards)}</template>' for sid, title, _, cards in stories
     )
-    credit = _credit_html(t, credit_url, list(avatar_names), logo_svg)
+    credit = _credit_html(t, credit_url, list(avatar_names), logo_svg, uid="a")
+    made_credit = _credit_html(t, credit_url, list(avatar_names), logo_svg, uid="b")
     year = stats["year"]
     intro = t["intro"].format(total=_num(stats["total"], lang), people=stats["people"])
     return f"""<!doctype html>
@@ -372,7 +381,7 @@ def _page(stories, stats, g, t, lang, credit_url, logo_svg=None, avatar_names=()
     <div class="stage"></div>
     <button class="tap prev" type="button" aria-label="{t["prev"]}"></button>
     <button class="tap next" type="button" aria-label="{t["next"]}"></button>
-    <p class="made">{credit}</p>
+    <p class="made">{made_credit}</p>
     <p class="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
   </div>
 </div>

@@ -185,7 +185,7 @@ def main(argv=None) -> int:
             p.add_argument("--html", help="fichero HTML de salida (por defecto, OUT/rebobinado-AÑO.html)")
             p.add_argument("--credit-url", help=f"URL del pie «Hecho con Rebobinado» (por defecto {DEFAULT_CREDIT_URL}"
                                                 " o la variable REBOBINADO_URL)")
-            p.add_argument("--logo", help="fichero SVG con el logo para el pie (en lugar del corazón)")
+            p.add_argument("--logo", help="fichero SVG con el logo para el pie (sustituye al isotipo de marca)")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "prepare":

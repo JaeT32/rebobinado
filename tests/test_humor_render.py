@@ -95,17 +95,19 @@ class Render(Base):
     def test_footer_avatars(self):
         page = build_html(self.stats, self.humor)
         self.assertIn('class="avatars"', page)
-        self.assertIn('class="brand-heart"', page)  # corazón por defecto
+        self.assertIn('class="brand"', page)  # isotipo de marca por defecto
+        self.assertIn('id="base-a"', page)    # ids únicos por copia del isotipo
+        self.assertIn('id="base-b"', page)
         # 7 personas en el ejemplo → 5 avatares visibles + "+2" (en .credit y .made)
         self.assertEqual(page.count('class="avatars"'), 2)
         self.assertEqual(page.count('class="avatar"'), MAX_AVATARS * 2)
         self.assertIn("+2", page)
 
-    def test_footer_logo_replaces_heart(self):
+    def test_footer_logo_replaces_isotipo(self):
         logo = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'
         page = build_html(self.stats, self.humor, logo_svg=logo)
         self.assertIn(logo, page)
-        self.assertNotIn('class="brand-heart"', page)
+        self.assertNotIn('Rebobinado, isotipo', page)
 
     def test_escaping(self):
         h = copy.deepcopy(self.humor)

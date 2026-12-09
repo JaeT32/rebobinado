@@ -245,7 +245,7 @@ def main(argv=None) -> int:
     ap.add_argument("--exclude", action="append", default=[], metavar="NOMBRE", help="dejar fuera a alguien (repetible)")
     ap.add_argument("--budget", type=int, default=60_000, help="máximo de caracteres de la muestra (60000)")
     ap.add_argument("--credit-url", help="URL del pie «Hecho con Rebobinado»")
-    ap.add_argument("--logo", help="fichero SVG con el logo para el pie (en lugar del corazón)")
+    ap.add_argument("--logo", help="fichero SVG con el logo para el pie (sustituye al isotipo de marca)")
     ap.add_argument("--no-open", action="store_true", help="no abrir la página al terminar")
     ap.add_argument("--list-agents", action="store_true", help="enseñar qué agentes hay instalados y salir")
     args = ap.parse_args(argv)
