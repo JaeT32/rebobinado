@@ -96,7 +96,9 @@ def build_prompt(workdir: Path, fix_errors: list[str] | None = None, inline: boo
 
 # Linux limita cada argumento a 128 KiB (MAX_ARG_STRLEN). Dejamos margen para el reintento,
 # que añade la respuesta anterior y los errores.
-ARG_LIMIT = 100_000
+# Windows (CreateProcess) limita la línea de comandos completa a 32767 unidades UTF-16; los
+# bytes UTF-8 nunca son menos que unidades, así que 30000 bytes son un techo conservador.
+ARG_LIMIT = 30_000 if os.name == "nt" else 100_000
 
 
 def fit_sample(chat, year, workdir: Path, budget: int, limit: int = ARG_LIMIT) -> str:

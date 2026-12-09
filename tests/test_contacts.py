@@ -142,13 +142,13 @@ class NoPhoneLeaves(unittest.TestCase):
         # Agente falso que lee stats.json y pone un premio al primer contacto sin nombre.
         agent = """
 import json, sys
-s = json.load(open("stats.json"))
+s = json.load(open("stats.json", encoding="utf-8"))
 who = [p["name"] for p in s["persons"]]
 json.dump({"version": 1, "lang": s["lang"], "group": {"title": "Grupo de prueba",
            "awards": [{"title": "Premio al misterio", "winner": who[0]}]},
            "people": [{"author": w, "character": "Personaje de " + w} for w in who]},
-          open("humor.json", "w"), ensure_ascii=False)
-open("prompt.txt", "w").write(max(sys.argv, key=len))
+          open("humor.json", "w", encoding="utf-8"), ensure_ascii=False)
+open("prompt.txt", "w", encoding="utf-8").write(max(sys.argv, key=len))
 """
         for name, (lang, phones) in CASES.items():
             with self.subTest(name), TemporaryDirectory() as d:
@@ -174,7 +174,7 @@ open("prompt.txt", "w").write(max(sys.argv, key=len))
                                   "--alias", "Contacto 1=Ainara", "--alias", "Contacto 2=Iker", "--out", str(o)], d)
             self.assertEqual(code, 0, out)
             self.assertNotIn("sin nombre", out)
-            names = [p["name"] for p in json.loads((o / "stats.json").read_text())["persons"]]
+            names = [p["name"] for p in json.loads((o / "stats.json").read_text(encoding="utf-8"))["persons"]]
             self.assertEqual(names, ["Ainara", "Ana Ruiz", "Iker"])
 
 
