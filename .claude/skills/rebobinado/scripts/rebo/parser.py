@@ -131,6 +131,10 @@ def read_export(path: str | Path) -> tuple[str, str]:
             # iOS: _chat.txt. Android: «Chat de WhatsApp con X.txt». Si hay varios, el más grande.
             name = max(txts, key=lambda n: z.getinfo(n).file_size)
             data = z.read(name)
+            # WhatsApp Web: el .zip lleva el nombre del grupo y dentro un chat.txt genérico.
+            if Path(name).stem.lower() in ("chat", "_chat") and path.stem.strip().lower() not in (
+                    "", "chat", "_chat", "whatsapp chat", "chat de whatsapp"):
+                name = path.name
         return _decode(data), name
     return _decode(path.read_bytes()), path.name
 
