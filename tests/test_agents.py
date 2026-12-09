@@ -4,6 +4,8 @@ import os
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
@@ -11,7 +13,7 @@ from unittest import mock
 import helpers  # noqa: F401
 from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR, FAKE_PATHEXT, fake_bin, load_json, run_main, win_agent_run
 from rebo import launcher
-from rebo.agents import AGENTS, by_id, detect
+from rebo.agents import AGENTS, ANSWER_FILE, Agent, by_id, detect
 
 
 # Agente falso: guarda sus argumentos y escribe el humor de ejemplo en la carpeta actual.
@@ -424,6 +426,39 @@ class Launcher(unittest.TestCase):
                 prompt = (o / "prompt-recibido.txt").read_text(encoding="utf-8")
                 self.assertIn(TRICKY, prompt)
                 self.assertIn("áéíóñ", prompt)
+
+
+class RunAgentStdinEncoding(unittest.TestCase):
+    """run_agent manda el prompt por stdin con text=True. Sin encoding explícito,
+    Windows lo codifica con el códec del locale (cp1252) y corrompe o rechaza
+    caracteres como «😀». Aquí se ejercita el subprocess.run real de launch, sin el
+    adaptador de los tests: un agente falso inline que escribe stdin tal cual."""
+
+    def test_prompt_arrives_unchanged_via_stdin(self):
+        echo = ("import sys\n"
+                "open(sys.argv[1], 'w', encoding='utf-8').write(sys.stdin.read())\n")
+
+        def build(_binary, _prompt, workdir):
+            return [sys.executable, "-X", "utf8", "-c", echo, str(Path(workdir) / ANSWER_FILE)]
+
+        agent = Agent(id="echo", name="Echo", binary="echo", tested=True,
+                      build=build, inline=True, stdin_prompt=True)
+        with TemporaryDirectory() as d:
+            o = Path(d) / "o"
+            o.mkdir()
+            (o / "stats.json").write_text('{"grupo": "áéíóú «» 😀"}', encoding="utf-8")
+            (o / "muestra.txt").write_text("muestra con acentos, ñ y un emoji 😀", encoding="utf-8")
+            # El lanzador imprime «→» y ««…»»: fuera de un terminal UTF-8 esa salida
+            # no nos interesa y puede fallar con el códec del locale.
+            # timeout=30 acota la prueba: sin el fix, el hilo de stdin muere con
+            # UnicodeEncodeError (cp1252) y el hijo se queda esperando para siempre.
+            with redirect_stdout(StringIO()):
+                launcher.run_agent(agent, "echo", o, timeout=30)
+            got = (o / ANSWER_FILE).read_text(encoding="utf-8")
+            expected = launcher.build_prompt(o, inline=True)
+        self.assertEqual(got, expected)
+        self.assertIn("😀", got)
+        self.assertIn("áéíóú", got)
 
 
 if __name__ == "__main__":
