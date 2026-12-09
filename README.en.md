@@ -161,45 +161,11 @@ story has its own link (`page.html#group`, `page.html#ann`).
 Tap right to go forward, left to go back, and hold to pause. Keyboard: ← →, space, Esc.
 `prefers-reduced-motion` is respected.
 
-The footer reads "Made with ♥ Rebobinado" next to avatars of the chat participants
-(initials, no external resources). The app name is the hyperlink and carries the official
-horizontal brand lockup (the multicolor «R» + name from [`brand/`](brand/), embedded
-inline); the repository name is no longer shown. Change the link with
-`--credit-url https://…` or the `REBOBINADO_URL` environment variable.
-Use a different logo instead of the lockup (with the name written beside it) via
-`--logo logo.svg` (clean SVG, no `<script>`).
-The full visual identity (palette, typography, tokens) lives in [`DESIGN.md`](DESIGN.md).
+The full visual identity (palette, typography, tokens and components) lives in
+[`DESIGN.md`](DESIGN.md).
 
-Here is how the footer looks now, with real screenshots from the demo:
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Footer before" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Redesigned footer with participant avatars" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Footer with the brand lockup" width="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Before</sub></td>
-    <td align="center"><sub>Redesign: participant avatars</sub></td>
-    <td align="center"><sub>With the brand kit: linked official lockup</sub></td>
-  </tr>
-</table>
-
-The rest of the page is unchanged (the cover is identical) and in the player only the
-«.made» footer changes, now carrying the lockup:
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/img/reproductor-antes.png" alt="Player before the brand kit" width="200"></td>
-    <td align="center" width="50%"><img src="docs/img/reproductor-despues.png" alt="Player with the brand kit" width="200"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Player: before</sub></td>
-    <td align="center"><sub>Player: with the brand kit</sub></td>
-  </tr>
-</table>
-
-Full cover screenshot: [docs/img/portada.png](docs/img/portada.png).
+Example screenshots: [cover](docs/img/portada.png) and
+[player](docs/img/reproductor.png).
 
 ## Privacy
 

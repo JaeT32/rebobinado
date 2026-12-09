@@ -160,45 +160,11 @@ historia se puede enlazar directamente (`pagina.html#grupo`, `pagina.html#ana`).
 Toca a la derecha para avanzar, a la izquierda para volver y mantén pulsado para pausar.
 Con teclado: ← →, espacio y Esc. Respeta `prefers-reduced-motion`.
 
-Al pie aparece «Hecho con ♥ Rebobinado» junto a los avatares de los participantes del
-chat (iniciales, sin recursos externos). El nombre de la aplicación es el hipervínculo y
-lleva el lockup horizontal oficial de la marca (el «R» multicolor + nombre de
-[`brand/`](brand/), incrustado en línea), sin mostrar el nombre del repositorio. Para cambiar
-el enlace: `--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
-Para usar otro logo en lugar del lockup (con el nombre escrito al lado): `--logo logo.svg`
-(SVG limpio, sin `<script>`).
-La identidad visual completa (paleta, tipografía, tokens) está en [`DESIGN.md`](DESIGN.md).
+La identidad visual completa (paleta, tipografía, tokens y componentes) está en
+[`DESIGN.md`](DESIGN.md).
 
-Así ha quedado el pie, con capturas reales del demo:
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-antes.png" alt="Pie de página antes" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues.png" alt="Pie rediseñado con avatares de participantes" width="240"></td>
-    <td align="center" width="33%"><img src="docs/img/footer/footer-despues-marca.png" alt="Pie con el lockup de marca" width="240"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Antes</sub></td>
-    <td align="center"><sub>Rediseño: avatares de participantes</sub></td>
-    <td align="center"><sub>Con el kit de marca: lockup oficial enlazado</sub></td>
-  </tr>
-</table>
-
-El resto de la web se conserva (la portada es idéntica) y en el reproductor solo cambia el
-pie «.made», que incorpora el lockup:
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/img/reproductor-antes.png" alt="Reproductor antes del kit de marca" width="200"></td>
-    <td align="center" width="50%"><img src="docs/img/reproductor-despues.png" alt="Reproductor con el kit de marca" width="200"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Reproductor: antes</sub></td>
-    <td align="center"><sub>Reproductor: con el kit de marca</sub></td>
-  </tr>
-</table>
-
-Captura completa de la portada: [docs/img/portada.png](docs/img/portada.png).
+Capturas de ejemplo: [portada](docs/img/portada.png) y
+[reproductor](docs/img/reproductor.png).
 
 ¿Quieres cambiar algún texto? Edita `humor.json` y vuelve a ejecutar `build`.
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)
