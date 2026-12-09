@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 import helpers  # noqa: F401
-from helpers import EXAMPLE_CHAT, FAKE_PATHEXT, fake_bin, load_json, run_main, win_agent_run
+from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR, FAKE_PATHEXT, fake_bin, load_json, run_main, win_agent_run
 from rebo import launcher
 from rebo.agents import AGENTS, by_id, detect
 
