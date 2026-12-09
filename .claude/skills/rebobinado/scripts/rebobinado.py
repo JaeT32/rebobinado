@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rebo import humor as humor_mod  # noqa: E402
 from rebo.contacts import load_chat, parse_alias, unnamed_notice  # noqa: E402
-from rebo.render import DEFAULT_CREDIT_URL, build_html  # noqa: E402
+from rebo.render import DEFAULT_CREDIT_URL, build_html, validate_logo_svg  # noqa: E402
 from rebo.sample import build_sample  # noqa: E402
 from rebo.stats import compute, summary_text, write_json  # noqa: E402
 
@@ -120,11 +120,7 @@ def cmd_validate(args) -> int:
 
 
 def _load_logo(path: str) -> str:
-    svg = Path(path).read_text(encoding="utf-8")
-    low = svg.lower()
-    if "<svg" not in low or "<script" in low:
-        raise SystemExit(f"--logo: {path} debe ser un SVG limpio (sin <script>)")
-    return svg
+    return validate_logo_svg(path)
 
 
 def cmd_build(args) -> int:

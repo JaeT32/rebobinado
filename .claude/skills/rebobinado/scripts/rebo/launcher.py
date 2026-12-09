@@ -20,7 +20,7 @@ from pathlib import Path
 from . import humor as humor_mod
 from .agents import AGENTS, ANSWER_FILE, by_id, detect
 from .contacts import load_chat, parse_alias, unnamed_notice
-from .render import DEFAULT_CREDIT_URL, build_html
+from .render import DEFAULT_CREDIT_URL, build_html, validate_logo_svg
 from .sample import build_sample
 from .stats import compute, summary_text, write_json
 
@@ -340,9 +340,7 @@ def main(argv=None) -> int:
     url = args.credit_url or os.environ.get("REBOBINADO_URL") or DEFAULT_CREDIT_URL
     logo = None
     if args.logo:
-        logo = Path(args.logo).read_text(encoding="utf-8")
-        if "<svg" not in logo.lower() or "<script" in logo.lower():
-            raise SystemExit(f"--logo: {args.logo} debe ser un SVG limpio (sin <script>)")
+        logo = validate_logo_svg(args.logo)
     page = out / f"rebobinado-{year}.html"
     page.write_text(build_html(stats, humor, credit_url=url, logo_svg=logo), encoding="utf-8")
     print(f"\nListo: {page}")
