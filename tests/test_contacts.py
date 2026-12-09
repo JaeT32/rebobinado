@@ -1,18 +1,16 @@
 """Contactos sin nombre: el número de teléfono de un autor no debe salir nunca del ordenador."""
 import contextlib
 import io
-import json
 import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import helpers  # noqa: F401
-from helpers import FIXTURES, SCRIPTS
+from helpers import FIXTURES, SCRIPTS, fake_bin, load_json, run_main
 from rebo import launcher
 from rebo.contacts import anonymize, is_phone, load_chat, phone_pattern, unnamed_notice
 from rebo.parser import parse_text
-from test_agents import fake_bin, run_main
 
 import importlib.util
 
@@ -123,7 +121,7 @@ class NoPhoneLeaves(unittest.TestCase):
                 label = "Contacto" if lang == "es" else "Contact"
                 self.assertIn(f"{label} 1", out)
                 self.assertIn("--alias", out)
-                stats = json.loads((Path(d) / "stats.json").read_text(encoding="utf-8"))
+                stats = load_json(Path(d) / "stats.json")
                 self.assertIn(f"{label} 1", [p["name"] for p in stats["persons"]])
                 code, built = quiet(cli.main, ["build", "--out", d, "--html", str(Path(d) / "p.html")])
                 self.assertEqual(code, 0, built)
@@ -174,7 +172,7 @@ open("prompt.txt", "w", encoding="utf-8").write(max(sys.argv, key=len))
                                   "--alias", "Contacto 1=Ainara", "--alias", "Contacto 2=Iker", "--out", str(o)], d)
             self.assertEqual(code, 0, out)
             self.assertNotIn("sin nombre", out)
-            names = [p["name"] for p in json.loads((o / "stats.json").read_text(encoding="utf-8"))["persons"]]
+            names = [p["name"] for p in load_json(o / "stats.json")["persons"]]
             self.assertEqual(names, ["Ainara", "Ana Ruiz", "Iker"])
 
 

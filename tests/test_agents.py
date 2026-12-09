@@ -1,9 +1,6 @@
 """Detección de agentes y lanzador local, con un PATH simulado y agentes falsos."""
-import contextlib
-import io
 import json
 import os
-import stat
 import subprocess
 import sys
 import unittest
@@ -12,72 +9,37 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 import helpers  # noqa: F401
-from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR
+from helpers import EXAMPLE_CHAT, FAKE_PATHEXT, fake_bin, load_json, run_main, win_agent_run
 from rebo import launcher
 from rebo.agents import AGENTS, by_id, detect
 
 
-IS_WINDOWS = os.name == "nt"
-
-# PATHEXT de Windows sin .PY: como el del sistema, para que un simple «nombre.py»
-# no cuente como ejecutable. run_main lo fija en el entorno para no depender de la
-# máquina (donde PATHEXT podría incluir .PY o quitar .CMD).
-_FAKE_PATHEXT = ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL"
-
-# subprocess.run real, capturado antes de que run_main() lo parchee en Windows.
-_REAL_SUBPROCESS_RUN = subprocess.run
-
-
-def fake_bin(folder: Path, name: str, body: str = "") -> Path:
-    """Crea un ejecutable falso. Si body está vacío, no hace nada.
-
-    En POSIX: script con shebang y permiso de ejecución, como siempre.
-    En Windows no hay shebang y shutil.which solo reconoce extensiones de PATHEXT,
-    así que se crean dos ficheros: `name.py` con el cuerpo de verdad (lo lanza
-    `_win_agent_run` con `sys.executable`, sin pasar por cmd.exe) y `name.cmd` como
-    simple marcador para la detección. Si ese .cmd se ejecuta sin el adaptador,
-    falla con un error en vez de fingir que el agente funciona.
-    """
-    body = body or "pass\n"
-    if IS_WINDOWS:
-        py = folder / f"{name}.py"
-        py.write_text(body, encoding="utf-8")
-        (folder / f"{name}.cmd").write_text(
-            "@echo off\r\n"
-            f"echo {name}: agente falso; ejecutalo con el adaptador de los tests, no con cmd.exe>&2\r\n"
-            "exit /b 1\r\n", encoding="utf-8")
-        return py
-    p = folder / name
-    p.write_text(f"#!{sys.executable}\n" + body, encoding="utf-8")
-    p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-    return p
-
-
 # Agente falso: guarda sus argumentos y escribe el humor de ejemplo en la carpeta actual.
-WRITES_HUMOR = f"""
+# (run_main expone la ruta del humor al subprocess en REBO_HUMOR_SRC.)
+WRITES_HUMOR = """
 import json, os, sys, shutil
-json.dump({{"argv": sys.argv[1:], "cwd": os.getcwd(),
-            "env": os.environ.get("OPENCODE_CONFIG_CONTENT")}}, open("llamada.json", "w", encoding="utf-8"))
-shutil.copy({str(EXAMPLE_HUMOR)!r}, "humor.json")
+json.dump({"argv": sys.argv[1:], "cwd": os.getcwd(),
+            "env": os.environ.get("OPENCODE_CONFIG_CONTENT")}, open("llamada.json", "w", encoding="utf-8"))
+shutil.copy(os.environ["REBO_HUMOR_SRC"], "humor.json")
 
 """
 # Agente falso «en línea» (como codex exec): lee el prompt de stdin y responde en el fichero de -o.
-INLINE_ANSWER = f"""
-import json, sys
+INLINE_ANSWER = r"""
+import os, sys
 prompt = sys.stdin.read()
 open("prompt-recibido.txt", "w", encoding="utf-8").write(prompt)
 out = sys.argv[sys.argv.index("-o") + 1]
-open(out, "w", encoding="utf-8").write("Aquí lo tienes:\\n```json\\n" + open({str(EXAMPLE_HUMOR)!r}, encoding="utf-8").read() + "\\n```\\n")
+open(out, "w", encoding="utf-8").write("Aquí lo tienes:\n```json\n" + open(os.environ["REBO_HUMOR_SRC"], encoding="utf-8").read() + "\n```\n")
 """
 # Agente falso como agy: prompt como último argumento (tras -p), respuesta por stdout y
 # comprueba que no recibe nada por stdin.
-STDOUT_ANSWER = f"""
-import sys
+STDOUT_ANSWER = r"""
+import os, sys
 assert sys.argv[-2] == "-p", sys.argv
 assert sys.stdin.read() == ""
 open("prompt-recibido.txt", "w", encoding="utf-8").write(sys.argv[-1])
-sys.stderr.write("aviso de la CLI\\n")
-print("Hecho:\\n" + open({str(EXAMPLE_HUMOR)!r}, encoding="utf-8").read())
+sys.stderr.write("aviso de la CLI\n")
+print("Hecho:\n" + open(os.environ["REBO_HUMOR_SRC"], encoding="utf-8").read())
 """
 # Agente falso como copilot: prompt por stdin, respuesta por stdout (--silent) y comprueba
 # que la llamada trae las reglas de denegación explícitas.
@@ -94,61 +56,15 @@ sys.stderr.write("aviso de la CLI\\n")
 print("Aquí lo tienes:\\n" + open({str(EXAMPLE_HUMOR)!r}, encoding="utf-8").read())
 """
 # Agente falso que primero escribe un humor con un error y, al pedirle la corrección, lo arregla.
-FIXES_ON_RETRY = f"""
+FIXES_ON_RETRY = r"""
 import json, os, sys
-h = json.load(open({str(EXAMPLE_HUMOR)!r}, encoding="utf-8"))
+h = json.load(open(os.environ["REBO_HUMOR_SRC"], encoding="utf-8"))
 if not os.path.exists("intento"):
     open("intento", "w", encoding="utf-8").write("1")
     h["people"][0]["author"] = "Nadie"
 json.dump(h, open("humor.json", "w", encoding="utf-8"), ensure_ascii=False)
-open("prompts.txt", "a", encoding="utf-8").write(max(sys.argv, key=len) + "\\n=====\\n")
+open("prompts.txt", "a", encoding="utf-8").write(max(sys.argv, key=len) + "\n=====\n")
 """
-
-
-def _win_agent_run(cmd, path, **kwargs):
-    """Lanza un agente falso en Windows sin usar cmd.exe (run_main lo parchea en su sitio).
-
-    Los .cmd falsos solo existen para la detección (PATHEXT). Ejecutarlos por cmd.exe
-    no sería equivalente a un ejecutable nativo: cmd.exe limita la línea de comandos a
-    ~8191 caracteres y reinterpreta comillas, saltos de línea y metacaracteres (`&`,
-    `|`, `^`, `%`) de los prompts. En su lugar se lanza el `name.py` homónimo con
-    `sys.executable` y `-X utf8`, conservando cwd, env, timeout, stdin, input, stdout
-    y stderr del llamador. Si `cmd[0]` no es un .cmd falso dentro de `path`, se falla
-    el test: aquí no se debe invocar nunca una CLI real.
-    """
-    exe = Path(cmd[0])
-    folder = os.path.normcase(os.path.abspath(str(path)))
-    script = Path(folder) / (exe.stem + ".py")
-    if (exe.suffix.lower() != ".cmd"
-            or os.path.normcase(os.path.abspath(str(exe.parent))) != folder
-            or not script.exists()):
-        raise AssertionError(f"El test intenta ejecutar un ejecutable que no es un agente falso: {cmd[0]}")
-    if kwargs.get("text"):
-        kwargs = {**kwargs, "encoding": "utf-8"}  # transporte UTF-8 del texto sintético
-    return _REAL_SUBPROCESS_RUN([sys.executable, "-X", "utf8", str(script), *cmd[1:]], **kwargs)
-
-
-def run_main(args, path, tty=False, answers=()):
-    out = io.StringIO()
-    env = {**os.environ, "PATH": str(path)}
-    if IS_WINDOWS:
-        env["PATHEXT"] = _FAKE_PATHEXT  # aislamiento: no depender del PATHEXT de la máquina
-    patches = [mock.patch.dict(os.environ, env, clear=True),
-               mock.patch.object(sys.stdin, "isatty", return_value=tty),
-               mock.patch("builtins.input", side_effect=list(answers)),
-               mock.patch.object(launcher, "open_file", return_value=False),
-               contextlib.redirect_stdout(out)]
-    if IS_WINDOWS:
-        patches.append(mock.patch.object(subprocess, "run",
-                                         new=lambda cmd, **kw: _win_agent_run(cmd, path, **kw)))
-    with contextlib.ExitStack() as stack:
-        for patcher in patches:
-            stack.enter_context(patcher)
-        try:
-            code = launcher.main(args)
-        except SystemExit as e:
-            code = e.code if isinstance(e.code, int) else (print(e.code, file=out) or 1)
-    return code, out.getvalue()
 
 
 class Detection(unittest.TestCase):
@@ -193,7 +109,7 @@ class Detection(unittest.TestCase):
         with TemporaryDirectory() as d:
             (Path(d) / "codex").write_text("no soy ejecutable", encoding="utf-8")
             (Path(d) / "claude.py").write_text("pass\n", encoding="utf-8")
-            with mock.patch.dict(os.environ, {"PATHEXT": _FAKE_PATHEXT}):
+            with mock.patch.dict(os.environ, {"PATHEXT": FAKE_PATHEXT}):
                 self.assertEqual(detect(path=d), [])
 
     def test_only_tested_agents_are_shipped(self):
@@ -232,7 +148,7 @@ class FakeAgentAdapter(unittest.TestCase):
                      str(Path(d) / "sub" / "claude.cmd")]
             for exe in wrong:
                 with self.subTest(exe=exe), self.assertRaises(AssertionError):
-                    _win_agent_run([exe, "-p", "hola"], d)
+                    win_agent_run([exe, "-p", "hola"], d)
 
     def test_roundtrip_arguments_keep_metacharacters(self):
         """Comillas, saltos de línea, tabuladores, argumentos vacíos y metacaracteres
@@ -247,11 +163,11 @@ class FakeAgentAdapter(unittest.TestCase):
                 "json.dump(sys.argv[1:], open('argv-recibido.json', 'w', encoding='utf-8'))\n",
                 encoding="utf-8")
             (folder / "claude.cmd").write_text("@echo off\r\nexit /b 1\r\n", encoding="utf-8")
-            result = _win_agent_run([str(folder / "claude.cmd"), *tricky], folder,
-                                    text=True, cwd=str(folder), stdin=subprocess.DEVNULL,
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            result = win_agent_run([str(folder / "claude.cmd"), *tricky], folder,
+                                   text=True, cwd=str(folder), stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             self.assertEqual(result.returncode, 0, result.stderr)
-            got = json.loads((folder / "argv-recibido.json").read_text(encoding="utf-8"))
+            got = load_json(folder / "argv-recibido.json")
             self.assertEqual(got, tricky)
 
 
@@ -344,6 +260,16 @@ class Launcher(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("No encuentro el fichero", out)
 
+    def test_arg_limit_leaves_room_for_platform_command_line(self):
+        # ARG_LIMIT se usa como argumento en crudo. En Windows CreateProcess limita la
+        # línea de comandos entera a 32767 unidades UTF-16 (cmd.exe, ~8191 caracteres,
+        # queda por debajo de ese límite); en POSIX ARG_MAX suele ser 131072 bytes.
+        overhead = 64  # ejecutable de la CLI y switches, además del prompt
+        if os.name == "nt":
+            self.assertLess(launcher.ARG_LIMIT + overhead, 32_767)
+        else:
+            self.assertLess(launcher.ARG_LIMIT + overhead, 131_072)
+
     def test_agent_not_installed(self):
         with TemporaryDirectory() as d:
             fake_bin(Path(d), "agy")
@@ -377,7 +303,7 @@ class Launcher(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("1. Claude Code", out)
             self.assertIn("2. Codex CLI", out)
-            call = json.loads((o / "llamada.json").read_text(encoding="utf-8"))
+            call = load_json(o / "llamada.json")
             self.assertEqual(call["argv"][:1], ["exec"])
 
     def test_several_agents_without_tty_needs_flag(self):
@@ -394,7 +320,7 @@ class Launcher(unittest.TestCase):
             o = Path(d) / "salida"
             code, out = run_main([str(EXAMPLE_CHAT), "--agent", "opencode", "--yes", "--out", str(o), "--no-open"], d)
             self.assertEqual(code, 0, out)
-            call = json.loads((o / "llamada.json").read_text(encoding="utf-8"))
+            call = load_json(o / "llamada.json")
             self.assertEqual(Path(call["cwd"]).resolve(), o.resolve())  # trabaja en la carpeta de salida
             self.assertIn("instrucciones.md", call["argv"][-1] + "instrucciones.md")
             self.assertIn("Cómo escribir el humor de Rebobinado", call["argv"][-1])
@@ -416,7 +342,7 @@ class Launcher(unittest.TestCase):
             self.assertIn("# muestra.txt", prompt)
             self.assertIn("Gertrudis", prompt)
             self.assertIn("Cómo escribir el humor de Rebobinado", prompt)
-            humor = json.loads((o / "humor.json").read_text(encoding="utf-8"))  # JSON sacado de la respuesta con ```
+            humor = load_json(o / "humor.json")  # JSON sacado de la respuesta con ```
             self.assertEqual(humor["group"]["title"], "Los del Trastero")
             self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text(encoding="utf-8"))
 
@@ -431,7 +357,7 @@ class Launcher(unittest.TestCase):
             self.assertIn("No uses la red", prompt)
             self.assertLess(len(prompt.encode()), launcher.ARG_LIMIT)
             self.assertIn("aviso de la CLI", (o / "agente.log").read_text(encoding="utf-8"))  # stderr, al registro
-            self.assertEqual(json.loads((o / "humor.json").read_text(encoding="utf-8"))["group"]["title"], "Los del Trastero")
+            self.assertEqual(load_json(o / "humor.json")["group"]["title"], "Los del Trastero")
             self.assertIn("La barbacoa eterna", (o / "rebobinado-2026.html").read_text(encoding="utf-8"))
 
     def test_copilot_inline_stdin_stdout_run(self):

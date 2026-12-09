@@ -1,10 +1,9 @@
 import copy
-import json
 import re
 import unittest
 
 import helpers  # noqa: F401
-from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR
+from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR, load_json
 from rebo.humor import HumorError, merge_defaults, slugify, validate
 from rebo.parser import parse_file
 from rebo.render import DEFAULT_CREDIT_URL, build_html
@@ -15,7 +14,7 @@ class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.stats = compute(parse_file(EXAMPLE_CHAT), 2026)
-        cls.humor = json.loads(EXAMPLE_HUMOR.read_text(encoding="utf-8"))
+        cls.humor = load_json(EXAMPLE_HUMOR)
 
 
 class Validation(Base):
