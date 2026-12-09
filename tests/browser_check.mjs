@@ -5,8 +5,9 @@
 //   node tests/browser_check.mjs docs/index.html [--shots docs/img] [--story iker]
 //
 // Comprueba: sin errores de JS, se abre una historia al tocar, se avanza y retrocede,
-// el enlace con hash abre su historia, y con prefers-reduced-motion no hay animaciones.
-// Con --shots guarda capturas PNG (portada y varias tarjetas).
+// el enlace con hash abre su historia, las barras de los gráficos apoyan en la misma
+// línea de base (regresión del alineado de PR #7), y con prefers-reduced-motion
+// no hay animaciones. Con --shots guarda capturas PNG (portada y varias tarjetas).
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,6 +39,22 @@ chrome.stderr.on("data", (d) => { chromeErr = (chromeErr + d).slice(-2000); });
 const FIT = `(() => { const c = document.querySelector('.card.on'); const r = c.getBoundingClientRect();
   return [...c.children].filter(k => !k.matches('.blob, .grain')).some(k => {
     const b = k.getBoundingClientRect(); return b.top < r.top - 1 || b.bottom > r.bottom + 1 || b.right > r.right + 1; }); })()`;
+// ¿Apoyan todas las barras del gráfico activo en la misma línea de base y sus
+// etiquetas quedan debajo? (regresión de PR #7: sin min-height en .bars em,
+// las columnas con etiqueta subían la barra ~19px respecto a las vacías)
+const CHARTS = `(() => { const out = [];
+  const name = document.querySelector('.card.on').getAttribute('aria-label') || '';
+  for (const bars of document.querySelectorAll('.card.on .bars')) {
+    const bottoms = [...bars.querySelectorAll('span')].map((s) => s.getBoundingClientRect().bottom);
+    const spread = Math.max(...bottoms) - Math.min(...bottoms);
+    if (spread > 1) out.push(name + ': ' + spread.toFixed(1) + 'px de desnivel entre barras');
+    for (const col of bars.children) {
+      const em = col.querySelector('em'), sp = col.querySelector('span');
+      if (em && sp && em.getBoundingClientRect().top < sp.getBoundingClientRect().bottom - 1)
+        out.push(name + ': la etiqueta «' + em.textContent + '» pisa su barra');
+    }
+  }
+  return out; })()`;
 const failures = [];
 const errors = [];
 const ok = (cond, msg) => { console.log(`${cond ? "✓" : "✗"} ${msg}`); if (!cond) failures.push(msg); };
@@ -152,6 +169,18 @@ try {
     return out;
   })()`);
   ok(clipped.length === 0, `todas las tarjetas del grupo caben${clipped.length ? ": no caben " + clipped.join(", ") : ""}`);
+  await evaluate(`window.chartIssues = () => ${CHARTS}`);
+  const misaligned = await evaluate(`(() => {
+    const out = [];
+    const n = rebobinado.state().cards;
+    for (let i = 0; i < n; i++) {
+      rebobinado.show(i); rebobinado.pause();
+      out.push(...chartIssues());
+    }
+    rebobinado.show(0); rebobinado.pause();
+    return out;
+  })()`);
+  ok(misaligned.length === 0, `las barras de los gráficos del grupo apoyan en la misma línea de base${misaligned.length ? ": " + misaligned.join("; ") : ""}`);
   if (shots) {
     const labels = await evaluate("[...document.querySelectorAll('.card')].map(c => c.getAttribute('aria-label'))");
     const want = { "El tema del año": "04-grupo-tema", "El día que ardió el grupo": "05-grupo-dia", "El ritmo del año": "06-grupo-ritmo", "Ticket del año": "07-grupo-ticket", "Premios del grupo": "08-grupo-premios" };
@@ -174,12 +203,19 @@ try {
   await evaluate("rebobinado.pause()");
   await shot("09-persona-portada");
   await evaluate(`window.overflows = () => ${FIT}`);
+  await evaluate(`window.chartIssues = () => ${CHARTS}`);
   const pclipped = await evaluate(`(() => {
     const out = []; const n = rebobinado.state().cards;
     for (let i = 0; i < n; i++) { rebobinado.show(i); rebobinado.pause();
       if (overflows()) out.push(i); }
     return out; })()`);
   ok(pclipped.length === 0, `todas las tarjetas de ${story} caben${pclipped.length ? ": no caben " + pclipped : ""}`);
+  const pmisaligned = await evaluate(`(() => {
+    const out = []; const n = rebobinado.state().cards;
+    for (let i = 0; i < n; i++) { rebobinado.show(i); rebobinado.pause();
+      out.push(...chartIssues()); }
+    return out; })()`);
+  ok(pmisaligned.length === 0, `las barras de los gráficos de ${story} apoyan en la misma línea de base${pmisaligned.length ? ": " + pmisaligned.join("; ") : ""}`);
   if (shots) {
     const labels = await evaluate("[...document.querySelectorAll('.card')].map(c => c.getAttribute('aria-label'))");
     const i = labels.findIndex((l) => l && (l.startsWith("Tu estado") || l.startsWith("Relationship")));
