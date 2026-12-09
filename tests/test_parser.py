@@ -112,6 +112,51 @@ class SpanishAmPm(unittest.TestCase):
         self.assertEqual(chat.messages[2].kind, "media")
 
 
+class WhatsAppWeb(unittest.TestCase):
+    """Exportación de WhatsApp Web: <Grupo>.zip con chat.txt y chat.md dentro.
+
+    Las fixtures son inventadas, pero reproducen la estructura del .zip que
+    descarga WhatsApp Web y la gramática de línea documentada (ver
+    docs/export-whatsapp-web.md).
+    """
+
+    def test_web_es(self):
+        chat = parse_file(FIXTURES / "web_es.txt")
+        self.assertEqual(chat.date_order, "dmy")
+        self.assertEqual(len(chat.messages), 9)
+        self.assertEqual(set(chat.authors), {"Ana Ruiz", "Bea", "Carlos"})
+        # Los tres avisos del sistema van sin autor.
+        self.assertEqual([m.kind for m in chat.messages if m.author is None],
+                         ["system", "system", "system"])
+        self.assertEqual(chat.messages[4].text, "Primer mensaje\nen dos líneas")
+        self.assertEqual(chat.messages[4].raw_lines, 2)
+        self.assertEqual(chat.messages[5].kind, "media")
+        self.assertEqual(chat.messages[6].kind, "deleted")
+        self.assertEqual(chat.messages[7].kind, "image")
+
+    def test_web_en_12h(self):
+        chat = parse_file(FIXTURES / "web_en.txt")
+        self.assertEqual(chat.date_order, "mdy")
+        self.assertEqual(len(chat.messages), 7)
+        self.assertEqual(chat.messages[3].text, "First message\nacross two lines")
+        self.assertEqual(chat.messages[4].kind, "media")
+        self.assertEqual(chat.messages[5].kind, "deleted")
+        self.assertEqual(chat.messages[6].kind, "image")
+
+    def test_web_zip_keeps_group_name(self):
+        # El .zip de WhatsApp Web se llama <Nombre del grupo>.zip y dentro hay
+        # un chat.txt genérico; el nombre del grupo debe salir del .zip.
+        data = (FIXTURES / "web_es.txt").read_bytes()
+        with TemporaryDirectory() as d:
+            z = Path(d) / "Cuadrilla Web.zip"
+            with zipfile.ZipFile(z, "w") as zf:
+                zf.writestr("chat.txt", data)
+                zf.writestr("chat.md", "# Cuadrilla Web\n")
+            chat = parse_file(z)
+        self.assertEqual(chat.name, "Cuadrilla Web")
+        self.assertEqual(len(chat.messages), 9)
+
+
 class Robustness(unittest.TestCase):
     def test_zip_export(self):
         data = (FIXTURES / "ios_es.txt").read_bytes()

@@ -31,6 +31,9 @@ On your phone, in the group you want:
 Send the file to your computer. The `.zip` works as is, and so does the `.txt` inside it.
 Android and iOS exports in Spanish and English are supported.
 
+No phone handy? You can also export from [WhatsApp Web](docs/export-whatsapp-web.md)
+in your browser (doc in Spanish); the downloaded `.zip` works the same way.
+
 ## 2. Make your Rebobinado
 
 There are two ways. Both do the same thing and share the agent instructions
