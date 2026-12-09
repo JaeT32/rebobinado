@@ -236,6 +236,10 @@ def validate_logo_svg(path) -> str:
         root = ET.fromstring(svg)
     except ET.ParseError:
         raise SystemExit(f"--logo: {p} no es un XML/SVG bien formado")
+    if root.tag not in ("{" + _SVG_NS + "}svg", "svg"):
+        # Sin raíz <svg>, <style>/<image> quedarían fuera de contexto al incrustarse
+        # en el HTML (estilos a todo el documento, <image src> mapeado a <img>).
+        raise SystemExit(f"--logo: {p} debe tener como raíz un elemento <svg>")
     for el in root.iter():
         tag = el.tag
         if not isinstance(tag, str):  # comentarios, processing instructions
@@ -254,14 +258,23 @@ def validate_logo_svg(path) -> str:
             aname = aname.lower()
             if aname.startswith("on"):
                 raise SystemExit(f"--logo: {p} contiene un handler de evento ({aname}=…)")
-            if aname == "href":
+            if aname == "href" or aname == "src":
                 if val.startswith("#") or (is_image and val.startswith("data:image/")):
                     continue
-                raise SystemExit(f"--logo: {p} contiene una referencia no local (href=\"{val[:60]}…\")")
-            if aname == "style" and _LOGO_CSS_BAD.search(val):
-                raise SystemExit(f"--logo: {p} contiene CSS con referencias externas en style")
-        if local.lower() == "style" and el.text and _LOGO_CSS_BAD.search(el.text):
-            raise SystemExit(f"--logo: {p} contiene CSS con referencias externas en <style>")
+                raise SystemExit(f"--logo: {p} contiene una referencia no local ({aname}=\"{val[:60]}…\")")
+            if _LOGO_CSS_BAD.search(val):
+                # Atributos de presentación (fill, filter, clip-path, mask…) también
+                # aceptan url(); sin este chequeo permitirían fetches externos.
+                raise SystemExit(f"--logo: {p} contiene CSS con referencias externas en el atributo {aname}")
+            if aname == "style" and "\\" in val:
+                # Los escapes CSS (u\72 l, @\69 mport) evaden la regex anterior
+                # porque el navegador los resuelve a url(/@import legítimos.
+                raise SystemExit(f"--logo: {p} contiene CSS escapado (barra invertida) en style")
+        if local.lower() == "style" and el.text:
+            if _LOGO_CSS_BAD.search(el.text):
+                raise SystemExit(f"--logo: {p} contiene CSS con referencias externas en <style>")
+            if "\\" in el.text:
+                raise SystemExit(f"--logo: {p} contiene CSS escapado (barra invertida) en <style>")
     return svg
 
 

@@ -1,0 +1,2 @@
+[    1553ms] [ERROR] Unsafe attempt to load URL https://evil.example/f.svg from frame with URL about:blank. Domains, protocols and ports must match.
+ @ :5

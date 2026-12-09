@@ -227,6 +227,28 @@ class LogoValidation(unittest.TestCase):
     def test_malformed_rejected(self):
         self.rejects('<svg><path d="M0 0"', "bien formado")
 
+    def test_non_svg_root_rejected(self):
+        self.rejects('<style>body{background:#fff}</style>', "raíz")
+        self.rejects('<image src="https://evil.example/i.png"/>', "raíz")
+
+    def test_css_escape_bypass_rejected(self):
+        # Los escapes CSS (\72, \69) evitaban la regex: el navegador los resuelve
+        # a url(/@import legítimos. Ahora se rechaza cualquier barra invertida.
+        self.rejects('<svg><rect style="background:u\\72 l(https://evil.example/g.png)"/></svg>', "escapado")
+        self.rejects('<svg><style>@\\69 mport "https://evil.example/j.css";</style></svg>', "escapado")
+
+    def test_presentation_attr_url_rejected(self):
+        # Atributos de presentación con url() externa: beacon de tracking
+        self.rejects('<svg><rect fill="url(https://evil.example/x.png)"/></svg>', "referencias externas")
+        self.rejects('<svg><rect filter="url(https://evil.example/f.svg#f)"/></svg>', "referencias externas")
+
+    def test_local_presentation_url_allowed(self):
+        svg = '<svg><defs><linearGradient id="g"/></defs><rect fill="url(#g)"/></svg>'
+        self.assertIn("linearGradient", validate_logo_svg(self.write(svg)))
+
+    def test_image_src_external_rejected(self):
+        self.rejects('<svg><image src="https://evil.example/i.png" href="#x"/></svg>', "no local")
+
 
 if __name__ == "__main__":
     unittest.main()
