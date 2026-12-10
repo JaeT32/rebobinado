@@ -1,0 +1,31 @@
+name: Propuesta de mejora
+description: Una tarjeta nueva, otro formato de exportación, algo que se podría hacer mejor…
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuéntalo sin pegar mensajes reales: si hace falta un ejemplo, invéntalo.
+        Para proponer un agente nuevo, usa la plantilla «Nuevo agente».
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Para qué sirve
+      description: Qué problema resuelve o qué mejora para quien usa Rebobinado.
+  - type: textarea
+    id: how
+    attributes:
+      label: Cómo lo harías (opcional)
+      description: Recuerda que el proyecto no usa dependencias externas.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: ¿Te animas?
+      options:
+        - label: Me gustaría preparar el PR yo.

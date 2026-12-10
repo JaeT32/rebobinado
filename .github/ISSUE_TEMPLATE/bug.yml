@@ -1,0 +1,98 @@
+name: Algo no funciona
+description: Un chat que no se lee bien, una página que se ve mal, un agente que falla…
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No pegues mensajes reales de tu chat**, ni nombres, ni teléfonos, ni capturas.
+        Si hace falta un ejemplo, inventa dos o tres líneas con el mismo formato que las
+        de tu exportación (fecha, hora, autor), con nombres y frases ficticios.
+        Si es un problema de privacidad (algo que debería quitarse y llega al agente o a
+        la página), no abras una issue: mira [SECURITY.md](https://github.com/jaet32/rebobinado/blob/main/SECURITY.md).
+
+        *Please don't paste real chat messages: make up a few lines with the same format.*
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa
+      description: Qué hiciste, qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Cómo lo usas
+      options:
+        - Lanzador ./rebobinado
+        - Skill de Claude Code
+        - scripts/rebobinado.py a mano
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agente
+      options:
+        - Claude Code (claude)
+        - Codex CLI (codex)
+        - OpenCode (opencode)
+        - Antigravity CLI (agy)
+        - GitHub Copilot CLI (copilot)
+        - Sin agente (--no-agent)
+        - Otro / no aplica
+    validations:
+      required: true
+  - type: input
+    id: agent_version
+    attributes:
+      label: Versión del agente
+      placeholder: "claude 2.1.0, copilot 1.0.123-2…"
+  - type: dropdown
+    id: export
+    attributes:
+      label: De dónde sale la exportación
+      options:
+        - Android
+        - iPhone (iOS)
+        - WhatsApp Web / escritorio
+        - No lo sé
+    validations:
+      required: true
+  - type: input
+    id: export_lang
+    attributes:
+      label: Idioma del móvil al exportar
+      placeholder: "español, inglés (12 h)…"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema operativo
+      placeholder: "Ubuntu 24.04, macOS 15, Windows 11…"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Versión de Python
+      description: La que da `python3 --version` (en Windows, `python --version` o `py --version`).
+      placeholder: "3.12.3"
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Líneas de ejemplo (inventadas) o registro
+      description: |
+        Un fragmento inventado que reproduzca el fallo, o las últimas líneas del error o de
+        `agente.log`. Revísalo antes de enviar: ni nombres ni mensajes reales.
+      render: text
+  - type: checkboxes
+    id: no_real_data
+    attributes:
+      label: Datos
+      options:
+        - label: Lo que he pegado es inventado o no contiene datos de ningún chat real.
+          required: true

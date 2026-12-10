@@ -208,6 +208,8 @@ node tests/browser_check.mjs docs/index.html --shots /tmp/shots   # Node ≥ 22 
 examples/regenerar-demo.sh                   # rebuilds the made-up chat and docs/index.html
 ```
 
+Want to contribute? Read the [contributing guide](CONTRIBUTING.en.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Jon Andoni Ezquerra.
