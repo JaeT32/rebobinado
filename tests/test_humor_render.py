@@ -6,7 +6,7 @@ import helpers  # noqa: F401
 from helpers import EXAMPLE_CHAT, EXAMPLE_HUMOR, load_json
 from rebo.humor import HumorError, merge_defaults, slugify, validate
 from rebo.parser import parse_file
-from rebo.render import DEFAULT_CREDIT_URL, build_html
+from rebo.render import DEFAULT_CREDIT_URL, MAX_AVATARS, build_html
 from rebo.stats import compute
 
 
@@ -88,9 +88,39 @@ class Render(Base):
 
     def test_credit_url_configurable(self):
         page = build_html(self.stats, self.humor, credit_url="https://example.org/rebobinado")
-        self.assertIn('href="https://example.org/rebobinado"', page)
-        self.assertIn("Hecho con Rebobinado", page)
+        self.assertIn('class="credit-link" href="https://example.org/rebobinado"', page)
+        self.assertIn("Hecho con", page)
+        self.assertIn('aria-label="Rebobinado"', page)
         self.assertNotIn(DEFAULT_CREDIT_URL, page)
+
+    def test_footer_shows_app_name_link_not_repo_url(self):
+        page = build_html(self.stats, self.humor)
+        # El nombre de la aplicación va como hipervínculo (lockup de marca), sin el repo
+        self.assertIn('class="credit-link"', page)
+        self.assertIn(f'href="{DEFAULT_CREDIT_URL}"', page)
+        self.assertIn('class="heart"', page)
+        self.assertNotIn(DEFAULT_CREDIT_URL.replace("https://", "") + "</a>", page)
+        # El lockup oficial incluye el nombre como vectores, no como texto suelto
+        self.assertIn("Hecho con", page)
+
+    def test_footer_avatars(self):
+        page = build_html(self.stats, self.humor)
+        self.assertIn('class="avatars"', page)
+        self.assertIn('class="brand"', page)  # lockup de marca por defecto
+        self.assertIn('id="base-a"', page)    # ids únicos por copia del lockup
+        self.assertIn('id="base-b"', page)
+        # 7 personas en el ejemplo → 5 avatares visibles + "+2" (en .credit y .made)
+        self.assertEqual(page.count('class="avatars"'), 2)
+        self.assertEqual(page.count('class="avatar"'), MAX_AVATARS * 2)
+        self.assertIn("+2", page)
+
+    def test_footer_logo_custom_name_written(self):
+        logo = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'
+        page = build_html(self.stats, self.humor, logo_svg=logo)
+        self.assertIn(logo, page)
+        # Sin lockup oficial: el logo va con el nombre escrito dentro del enlace
+        self.assertIn('<span class="name">Rebobinado</span>', page)
+        self.assertNotIn("Hecho con Rebobinado", page)
 
     def test_escaping(self):
         h = copy.deepcopy(self.humor)
@@ -115,13 +145,15 @@ class Render(Base):
         page = build_html(self.stats, h)
         self.assertIn('<html lang="en">', page)
         self.assertIn('id="story-group"', page)
-        self.assertIn("Made with Rebobinado", page)
+        self.assertIn("Made with", page)
+        self.assertIn('aria-label="Rebobinado"', page)
 
     def test_without_humor_uses_chat_language(self):
         stats = dict(self.stats, lang="en")
         page = build_html(stats, None)
         self.assertIn('<html lang="en">', page)
-        self.assertIn("Made with Rebobinado", page)
+        self.assertIn("Made with", page)
+        self.assertIn('aria-label="Rebobinado"', page)
 
     def test_slugs(self):
         self.assertEqual(slugify("María José"), "maria-jose")

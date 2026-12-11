@@ -119,6 +119,14 @@ def cmd_validate(args) -> int:
     return 0
 
 
+def _load_logo(path: str) -> str:
+    svg = Path(path).read_text(encoding="utf-8")
+    low = svg.lower()
+    if "<svg" not in low or "<script" in low:
+        raise SystemExit(f"--logo: {path} debe ser un SVG limpio (sin <script>)")
+    return svg
+
+
 def cmd_build(args) -> int:
     out = Path(args.out)
     stats = json.loads((out / "stats.json").read_text(encoding="utf-8"))
@@ -135,7 +143,8 @@ def cmd_build(args) -> int:
                 print("  ✗", err)
             return 1
     url = args.credit_url or os.environ.get("REBOBINADO_URL") or DEFAULT_CREDIT_URL
-    page = build_html(stats, humor, credit_url=url)
+    logo = _load_logo(args.logo) if args.logo else None
+    page = build_html(stats, humor, credit_url=url, logo_svg=logo)
     target = Path(args.html) if args.html else out / f"rebobinado-{stats['year']}.html"
     target.write_text(page, encoding="utf-8")
     print(f"Página generada ({len(page) // 1024} KB) → {target}")
@@ -176,6 +185,7 @@ def main(argv=None) -> int:
             p.add_argument("--html", help="fichero HTML de salida (por defecto, OUT/rebobinado-AÑO.html)")
             p.add_argument("--credit-url", help=f"URL del pie «Hecho con Rebobinado» (por defecto {DEFAULT_CREDIT_URL}"
                                                 " o la variable REBOBINADO_URL)")
+            p.add_argument("--logo", help="fichero SVG con el logo para el pie (sustituye al isotipo de marca)")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "prepare":

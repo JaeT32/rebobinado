@@ -1,5 +1,12 @@
 # Rebobinado
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/horizontal-color-dark.svg">
+    <img src="brand/logos/horizontal-color-light.svg" alt="Rebobinado" width="320">
+  </picture>
+</p>
+
 **El año de tu grupo de chat, contado con humor.** Rebobinado convierte la exportación
 de un chat de grupo de WhatsApp en una página web con historias verticales, como las de
 las apps de música a final de año: una historia del grupo y otra para cada persona, con
@@ -153,8 +160,11 @@ historia se puede enlazar directamente (`pagina.html#grupo`, `pagina.html#ana`).
 Toca a la derecha para avanzar, a la izquierda para volver y mantén pulsado para pausar.
 Con teclado: ← →, espacio y Esc. Respeta `prefers-reduced-motion`.
 
-Al pie aparece «Hecho con Rebobinado → enlace». Para cambiar el enlace:
-`--credit-url https://…` o la variable de entorno `REBOBINADO_URL`.
+La identidad visual completa (paleta, tipografía, tokens y componentes) está en
+[`DESIGN.md`](DESIGN.md).
+
+Capturas de ejemplo: [portada](docs/img/portada.png) y
+[reproductor](docs/img/reproductor.png).
 
 ¿Quieres cambiar algún texto? Edita `humor.json` y vuelve a ejecutar `build`.
 El formato está descrito en [`instrucciones.md`](.claude/skills/rebobinado/instrucciones.md)

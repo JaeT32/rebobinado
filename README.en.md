@@ -1,5 +1,12 @@
 # Rebobinado
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/horizontal-color-dark.svg">
+    <img src="brand/logos/horizontal-color-light.svg" alt="Rebobinado" width="320">
+  </picture>
+</p>
+
 **Your group chat's year, told with humour.** Rebobinado ("rewound" in Spanish) turns an
 exported WhatsApp group chat into a web page of vertical stories, like the ones music apps
 show at the end of the year: one story for the group and one for each person, with their
@@ -154,8 +161,11 @@ story has its own link (`page.html#group`, `page.html#ann`).
 Tap right to go forward, left to go back, and hold to pause. Keyboard: ← →, space, Esc.
 `prefers-reduced-motion` is respected.
 
-The footer reads "Made with Rebobinado → link". Change the link with
-`--credit-url https://…` or the `REBOBINADO_URL` environment variable.
+The full visual identity (palette, typography, tokens and components) lives in
+[`DESIGN.md`](DESIGN.md).
+
+Example screenshots: [cover](docs/img/portada.png) and
+[player](docs/img/reproductor.png).
 
 ## Privacy
 

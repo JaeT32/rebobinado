@@ -245,6 +245,7 @@ def main(argv=None) -> int:
     ap.add_argument("--exclude", action="append", default=[], metavar="NOMBRE", help="dejar fuera a alguien (repetible)")
     ap.add_argument("--budget", type=int, default=60_000, help="máximo de caracteres de la muestra (60000)")
     ap.add_argument("--credit-url", help="URL del pie «Hecho con Rebobinado»")
+    ap.add_argument("--logo", help="fichero SVG con el logo para el pie (sustituye al isotipo de marca)")
     ap.add_argument("--no-open", action="store_true", help="no abrir la página al terminar")
     ap.add_argument("--list-agents", action="store_true", help="enseñar qué agentes hay instalados y salir")
     args = ap.parse_args(argv)
@@ -337,8 +338,13 @@ def main(argv=None) -> int:
 
     # 5. Página.
     url = args.credit_url or os.environ.get("REBOBINADO_URL") or DEFAULT_CREDIT_URL
+    logo = None
+    if args.logo:
+        logo = Path(args.logo).read_text(encoding="utf-8")
+        if "<svg" not in logo.lower() or "<script" in logo.lower():
+            raise SystemExit(f"--logo: {args.logo} debe ser un SVG limpio (sin <script>)")
     page = out / f"rebobinado-{year}.html"
-    page.write_text(build_html(stats, humor, credit_url=url), encoding="utf-8")
+    page.write_text(build_html(stats, humor, credit_url=url, logo_svg=logo), encoding="utf-8")
     print(f"\nListo: {page}")
     if not args.no_open and open_file(page):
         print("(abierta en el navegador)")
